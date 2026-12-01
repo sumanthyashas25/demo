@@ -17,7 +17,7 @@ export function SiteFooter() {
                 alt="Barrel House Bar & Kitchen"
                 width={720}
                 height={424}
-                quality={95}
+                quality={82}
                 sizes="(max-width: 640px) 180px, 240px"
                 referrerPolicy="no-referrer"
                 className="h-16 sm:h-20 w-auto object-contain select-none"

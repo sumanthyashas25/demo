@@ -22,6 +22,10 @@ import { useFirebase } from '@/components/FirebaseProvider';
 import { VENUE, VENUE_IMAGES } from '@/lib/venue-data';
 import { FramedPhoto } from '@/components/FramedPhoto';
 import { MagneticWrap } from '@/components/MagneticWrap';
+import {
+  VenueFloorPlan,
+  type SeatingArea,
+} from '@/components/VenueFloorPlan';
 
 const TIME_SLOTS = [
   '12:30 PM',
@@ -32,14 +36,6 @@ const TIME_SLOTS = [
   '8:00 PM',
   '9:00 PM',
   '10:00 PM',
-] as const;
-
-const SEATING_AREAS = [
-  'Indoor Lounge',
-  'Mezzanine',
-  'Outdoor Seating',
-  'Sports Screen Zone',
-  'Bar Counter',
 ] as const;
 
 const OCCASIONS = [
@@ -96,8 +92,7 @@ export function ReservationForm() {
   const [date, setDate] = useState(getTodayDateString);
   const [timeSlot, setTimeSlot] = useState<string>('7:00 PM');
   const [partySize, setPartySize] = useState<number>(4);
-  const [seatingArea, setSeatingArea] =
-    useState<(typeof SEATING_AREAS)[number]>('Indoor Lounge');
+  const [seatingArea, setSeatingArea] = useState<SeatingArea>('Indoor Lounge');
   const [occasion, setOccasion] = useState<string>('Casual Dining');
   const [notes, setNotes] = useState('');
 
@@ -238,9 +233,9 @@ export function ReservationForm() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-10 sm:py-14 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
+              transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }}
               className="lg:col-span-6 space-y-5"
             >
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#dfb86c]">
@@ -466,26 +461,20 @@ export function ReservationForm() {
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0b0a09]">
-                      Preferred Seating Zone
-                    </span>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {SEATING_AREAS.map((area) => (
-                        <button
-                          key={area}
-                          type="button"
-                          onClick={() => setSeatingArea(area)}
-                          className={`px-3 py-2.5 text-xs font-semibold text-left border transition-colors cursor-pointer ${
-                            seatingArea === area
-                              ? 'border-[#0b0a09] bg-[#0b0a09] text-[#f4efe6]'
-                              : 'border-[#0b0a09]/20 bg-[#f4efe6]/70 text-[#0b0a09] hover:border-[#0b0a09]'
-                          }`}
-                        >
-                          {area}
-                        </button>
-                      ))}
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0b0a09]">
+                        Preferred Dining Area *
+                      </span>
+                      <span className="text-xs font-medium text-[#5c4a2b]">
+                        Selected: <strong className="text-[#0b0a09]">{seatingArea}</strong>
+                      </span>
                     </div>
+                    <VenueFloorPlan
+                      selectedArea={seatingArea}
+                      onSelectArea={setSeatingArea}
+                      partySize={partySize}
+                    />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">

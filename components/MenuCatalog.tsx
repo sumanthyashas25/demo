@@ -9,9 +9,49 @@ import { BAR_CATEGORIES, FOOD_CATEGORIES } from '@/lib/menu-defaults';
 import { VENUE_IMAGES } from '@/lib/venue-data';
 import { FramedPhoto } from '@/components/FramedPhoto';
 import { MagneticWrap } from '@/components/MagneticWrap';
+import { ReserveTableButton } from '@/components/ReserveTableTransition';
 
 type SectionFilter = 'all' | 'food' | 'bar';
 type DietaryFilter = 'all' | 'veg' | 'non-veg';
+
+function MenuCatalogSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading menu selections" className="space-y-12 sm:space-y-16">
+      {[0, 1].map((groupIdx) => (
+        <div key={groupIdx} className="space-y-5">
+          <div className="flex items-baseline justify-between gap-4 border-b border-[#c89d54]/25 pb-3">
+            <div className="h-8 sm:h-9 w-48 sm:w-64 rounded bh-skeleton" />
+            <div className="h-4 w-24 rounded bh-skeleton" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {Array.from({ length: 4 }).map((_, cardIdx) => (
+              <div
+                key={cardIdx}
+                className="border border-[#c89d54]/20 bg-[#141210] p-5 sm:p-6 flex items-start justify-between gap-4 sm:gap-6"
+              >
+                <div className="space-y-3 flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <div className="h-3.5 w-12 rounded bh-skeleton" />
+                    <div className="h-3.5 w-20 rounded bh-skeleton" />
+                  </div>
+                  <div className="h-5 sm:h-6 w-3/4 rounded bh-skeleton" />
+                  <div className="space-y-1.5 pt-0.5">
+                    <div className="h-3.5 w-full rounded bh-skeleton" />
+                    <div className="h-3.5 w-5/6 rounded bh-skeleton" />
+                  </div>
+                </div>
+                <div className="shrink-0 pt-1">
+                  <div className="h-6 w-14 rounded bh-skeleton" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function MenuCatalog() {
   const shouldReduceMotion = useReducedMotion();
@@ -93,9 +133,9 @@ export function MenuCatalog() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-10 sm:py-14 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
+              transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }}
               className="lg:col-span-6 space-y-5"
             >
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#dfb86c]">
@@ -243,30 +283,38 @@ export function MenuCatalog() {
 
           {/* Category Horizontal Rail */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-            {availableCategories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-2 text-xs whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'border-[#c89d54] bg-[#f4efe6] text-[#0b0a09] font-semibold'
-                    : 'border-[#c89d54]/28 bg-[#0b0a09] text-[#f4efe6] font-medium hover:border-[#c89d54]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+            {loading ? (
+              Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  aria-hidden="true"
+                  className="h-[34px] w-24 sm:w-28 shrink-0 border border-[#c89d54]/20 bh-skeleton"
+                />
+              ))
+            ) : (
+              availableCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3.5 py-2 text-xs whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
+                    selectedCategory === cat
+                      ? 'border-[#c89d54] bg-[#f4efe6] text-[#0b0a09] font-semibold'
+                      : 'border-[#c89d54]/28 bg-[#0b0a09] text-[#f4efe6] font-medium hover:border-[#c89d54]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))
+            )}
           </div>
         </div>
       </section>
 
       {/* High-Contrast Menu Listings */}
       <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-10 sm:py-14 lg:py-16">
-        {loading && items.length === 0 ? (
-          <div className="py-16 text-center text-sm text-[#e4dbcc]">
-            Loading kitchen &amp; bar menu...
-          </div>
+        {loading ? (
+          <MenuCatalogSkeleton />
         ) : groupedByCategory.length === 0 ? (
           <div className="border border-[#c89d54]/35 bg-[#141210] p-8 sm:p-12 text-center space-y-4">
             <p className="text-2xl sm:text-3xl font-semibold text-[#f4efe6]">
@@ -304,17 +352,9 @@ export function MenuCatalog() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-                  {categoryItems.map((item, idx) => (
-                    <motion.article
+                  {categoryItems.map((item) => (
+                    <article
                       key={item.id}
-                      initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.08 }}
-                      transition={{
-                        duration: 0.35,
-                        delay: Math.min(idx * 0.03, 0.18),
-                        ease: [0.25, 1, 0.5, 1],
-                      }}
                       className={`border border-[#c89d54]/25 hover:border-[#c89d54]/55 transition-colors bg-[#141210] p-5 sm:p-6 flex items-start justify-between gap-4 sm:gap-6 ${
                         !item.available ? 'opacity-60' : ''
                       }`}
@@ -364,7 +404,7 @@ export function MenuCatalog() {
                           ₹{item.price}
                         </span>
                       </div>
-                    </motion.article>
+                    </article>
                   ))}
                 </div>
               </div>
@@ -401,12 +441,9 @@ export function MenuCatalog() {
             Menu items, seasonal pours, and prices are updated directly by the Barrel House floor team and are subject to daily availability and applicable taxes.
           </p>
           <MagneticWrap>
-            <Link
-              href="/reservations"
-              className="inline-flex items-center justify-center min-h-[44px] px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] transition-colors whitespace-nowrap shrink-0"
-            >
+            <ReserveTableButton variant="gold">
               Reserve Your Table
-            </Link>
+            </ReserveTableButton>
           </MagneticWrap>
         </div>
       </section>

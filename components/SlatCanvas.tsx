@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef } from 'react';
 
+const maskCache = new Map<string, HTMLCanvasElement>();
+
 export interface SlatConfig {
   xSquares?: number;
   ySquares?: number;
@@ -72,7 +74,7 @@ function buildWordmarkTexture(
 
   ctx.save();
   ctx.fillStyle = '#ffffff';
-  ctx.font = `800 250px ${fontFamily}`;
+  ctx.font = `700 250px ${fontFamily}`;
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'center';
   const measured = ctx.measureText(text).width || W * 0.8;
@@ -388,231 +390,279 @@ export function SlatCanvas({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const gl = canvas.getContext('webgl', {
-      alpha: true,
-      antialias: false,
-      premultipliedAlpha: false,
-    });
-    if (!gl || gl.isContextLost()) return;
+    let disposed = false;
+    let cleanupWebGL: (() => void) | null = null;
+    let initialized = false;
 
-    const initW = Math.max(1, Math.floor(canvas.clientWidth || 300));
-    const initH = Math.max(1, Math.floor(canvas.clientHeight || 150));
-    canvas.width = initW;
-    canvas.height = initH;
+    const initWebGL = () => {
+      if (initialized || disposed) return;
+      initialized = true;
 
-    const compileShader = (type: number, source: string) => {
-      const sh = gl.createShader(type);
-      if (!sh) return null;
-      gl.shaderSource(sh, source);
-      gl.compileShader(sh);
-      return sh;
-    };
+      const gl = canvas.getContext('webgl', {
+        alpha: true,
+        antialias: false,
+        premultipliedAlpha: false,
+      });
+      if (!gl || gl.isContextLost()) return;
 
-    const vs = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER);
-    const fs = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-    if (!vs || !fs) return;
+      const initW = Math.max(1, Math.floor(canvas.clientWidth || 300));
+      const initH = Math.max(1, Math.floor(canvas.clientHeight || 150));
+      canvas.width = initW;
+      canvas.height = initH;
 
-    const prog = gl.createProgram();
-    if (!prog) return;
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    gl.useProgram(prog);
+      const compileShader = (type: number, source: string) => {
+        const sh = gl.createShader(type);
+        if (!sh) return null;
+        gl.shaderSource(sh, source);
+        gl.compileShader(sh);
+        return sh;
+      };
 
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-      gl.STATIC_DRAW
-    );
+      const vs = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER);
+      const fs = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+      if (!vs || !fs) return;
 
-    const aPos = gl.getAttribLocation(prog, 'a_pos');
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+      const prog = gl.createProgram();
+      if (!prog) return;
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
 
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-
-    const uGrid = gl.getUniformLocation(prog, 'u_grid');
-    const uBP = gl.getUniformLocation(prog, 'u_blackPoint');
-    const uWP = gl.getUniformLocation(prog, 'u_whitePoint');
-    const uThresh = gl.getUniformLocation(prog, 'u_threshold');
-    const uGamma = gl.getUniformLocation(prog, 'u_gamma');
-    const uMinW = gl.getUniformLocation(prog, 'u_minW');
-    const uMaxW = gl.getUniformLocation(prog, 'u_maxW');
-    const uFlipX = gl.getUniformLocation(prog, 'u_flipX');
-    const uBg = gl.getUniformLocation(prog, 'u_bg');
-    const uBgOp = gl.getUniformLocation(prog, 'u_bgOpacity');
-    const uFill = gl.getUniformLocation(prog, 'u_fill');
-    const uFillOp = gl.getUniformLocation(prog, 'u_fillOpacity');
-    const uInvert = gl.getUniformLocation(prog, 'u_invert');
-    const uShimmerPhase = gl.getUniformLocation(prog, 'u_shimmerPhase');
-    const uShimmerAmp = gl.getUniformLocation(prog, 'u_shimmerAmp');
-
-    let ready = false;
-    let inView = !animateOnView;
-    let hasRevealed = !animateOnView;
-    let rafId = 0;
-    let startTs = 0;
-    const isWordmark = mode === 'wordmark';
-    const erodeEdges = mode === 'image' && cutWhite <= 1.0;
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const bgRgb = hexToRgbNorm(bgColor);
-    const fillRgb = hexToRgbNorm(fillColor);
-
-    const uploadSource = (source: HTMLImageElement | HTMLCanvasElement) => {
-      const avg = downsampleAndBakeMask(
-        source,
-        xSquares,
-        ySquares,
-        cut,
-        cutWhite,
-        erodeEdges
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+        gl.STATIC_DRAW
       );
+
+      const aPos = gl.getAttribLocation(prog, 'a_pos');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+      const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, avg);
-      ready = true;
-      renderFrame(performance.now());
-    };
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
 
-    const renderFrame = (ts: number) => {
-      if (!ready || !inView) return;
-      if (!startTs && hasRevealed) startTs = ts;
+      const uGrid = gl.getUniformLocation(prog, 'u_grid');
+      const uBP = gl.getUniformLocation(prog, 'u_blackPoint');
+      const uWP = gl.getUniformLocation(prog, 'u_whitePoint');
+      const uThresh = gl.getUniformLocation(prog, 'u_threshold');
+      const uGamma = gl.getUniformLocation(prog, 'u_gamma');
+      const uMinW = gl.getUniformLocation(prog, 'u_minW');
+      const uMaxW = gl.getUniformLocation(prog, 'u_maxW');
+      const uFlipX = gl.getUniformLocation(prog, 'u_flipX');
+      const uBg = gl.getUniformLocation(prog, 'u_bg');
+      const uBgOp = gl.getUniformLocation(prog, 'u_bgOpacity');
+      const uFill = gl.getUniformLocation(prog, 'u_fill');
+      const uFillOp = gl.getUniformLocation(prog, 'u_fillOpacity');
+      const uInvert = gl.getUniformLocation(prog, 'u_invert');
+      const uShimmerPhase = gl.getUniformLocation(prog, 'u_shimmerPhase');
+      const uShimmerAmp = gl.getUniformLocation(prog, 'u_shimmerAmp');
 
-      const shouldAnimateReveal = (animateIn || animateOnView) && !reducedMotion;
-      let currentBP = targetBP;
-      let currentWP = targetWP;
-      if (shouldAnimateReveal) {
-        const elapsed = startTs ? Math.max(0, (ts - startTs - 120) / 1450) : 0;
-        const t = Math.min(1, elapsed);
-        const eased = 1 - Math.pow(1 - t, 3);
-        if (isWordmark) {
-          currentBP = 254.0 + (targetBP - 254.0) * eased;
-        } else if (animateOnView) {
-          currentBP = 250.0 + (targetBP - 250.0) * eased;
-          currentWP = 255.0 + (targetWP - 255.0) * eased;
-        } else {
-          currentWP = 255.5 + (targetWP - 255.5) * eased;
-        }
-      }
+      let ready = false;
+      let inView = true;
+      let hasRevealed = !animateOnView;
+      let rafId = 0;
+      let startTs = 0;
+      const isWordmark = mode === 'wordmark';
+      const erodeEdges = mode === 'image' && cutWhite <= 1.0;
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const shimmerOn = ambientShimmer && !reducedMotion;
-      const shimmerPhase = shimmerOn ? ts * 0.0018 : 0;
-      const shimmerAmp = shimmerOn ? 0.055 : 0;
+      const bgRgb = hexToRgbNorm(bgColor);
+      const fillRgb = hexToRgbNorm(fillColor);
 
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      const renderFrame = (ts: number) => {
+        if (!ready || !inView) return;
+        if (!startTs && hasRevealed) startTs = ts;
 
-      gl.uniform2f(uGrid, xSquares, ySquares);
-      gl.uniform1f(uBP, currentBP);
-      gl.uniform1f(uWP, currentWP);
-      gl.uniform1f(uThresh, thresh);
-      gl.uniform1f(uGamma, gamma);
-      gl.uniform1f(uMinW, minW);
-      gl.uniform1f(uMaxW, maxW);
-      gl.uniform1f(uFlipX, flipX ? 1 : 0);
-      gl.uniform3f(uBg, bgRgb[0], bgRgb[1], bgRgb[2]);
-      gl.uniform1f(uBgOp, bgOp);
-      gl.uniform3f(uFill, fillRgb[0], fillRgb[1], fillRgb[2]);
-      gl.uniform1f(uFillOp, fillOp);
-      const shouldInvert = invert !== undefined ? invert : isWordmark;
-      gl.uniform1f(uInvert, shouldInvert ? 1 : 0);
-      gl.uniform1f(uShimmerPhase, shimmerPhase);
-      gl.uniform1f(uShimmerAmp, shimmerAmp);
-
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-      const revealRunning = shouldAnimateReveal && (!startTs || ts - startTs < 1750);
-      if (inView && (revealRunning || shimmerOn)) {
-        rafId = requestAnimationFrame(renderFrame);
-      }
-    };
-
-    const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const w = Math.max(1, Math.floor(entry.contentRect.width));
-        const h = Math.max(1, Math.floor(entry.contentRect.height));
-        if (Math.abs(canvas.width - w) > 2 || Math.abs(canvas.height - h) > 2) {
-          canvas.width = w;
-          canvas.height = h;
-          renderFrame(performance.now());
-        }
-      }
-    });
-    resizeObserver.observe(canvas);
-
-    const intersectionObserver = new IntersectionObserver(
-      (entries) => {
-        const visible = entries[0]?.isIntersecting ?? true;
-        inView = visible;
-        if (visible) {
-          if (!hasRevealed) {
-            hasRevealed = true;
-            startTs = performance.now();
+        const shouldAnimateReveal = (animateIn || animateOnView) && !reducedMotion;
+        let currentBP = targetBP;
+        let currentWP = targetWP;
+        if (shouldAnimateReveal) {
+          const elapsed = startTs ? Math.max(0, (ts - startTs - 120) / 1450) : 0;
+          const t = Math.min(1, elapsed);
+          const eased = 1 - Math.pow(1 - t, 3);
+          if (isWordmark) {
+            currentBP = 254.0 + (targetBP - 254.0) * eased;
+          } else if (animateOnView) {
+            currentBP = 250.0 + (targetBP - 250.0) * eased;
+            currentWP = 255.0 + (targetWP - 255.0) * eased;
+          } else {
+            currentWP = 255.5 + (targetWP - 255.5) * eased;
           }
-          if (ready) {
-            cancelAnimationFrame(rafId);
+        }
+
+        const shimmerOn = ambientShimmer && !reducedMotion;
+        const shimmerPhase = shimmerOn ? ts * 0.0018 : 0;
+        const shimmerAmp = shimmerOn ? 0.055 : 0;
+
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        gl.uniform2f(uGrid, xSquares, ySquares);
+        gl.uniform1f(uBP, currentBP);
+        gl.uniform1f(uWP, currentWP);
+        gl.uniform1f(uThresh, thresh);
+        gl.uniform1f(uGamma, gamma);
+        gl.uniform1f(uMinW, minW);
+        gl.uniform1f(uMaxW, maxW);
+        gl.uniform1f(uFlipX, flipX ? 1 : 0);
+        gl.uniform3f(uBg, bgRgb[0], bgRgb[1], bgRgb[2]);
+        gl.uniform1f(uBgOp, bgOp);
+        gl.uniform3f(uFill, fillRgb[0], fillRgb[1], fillRgb[2]);
+        gl.uniform1f(uFillOp, fillOp);
+        const shouldInvert = invert !== undefined ? invert : isWordmark;
+        gl.uniform1f(uInvert, shouldInvert ? 1 : 0);
+        gl.uniform1f(uShimmerPhase, shimmerPhase);
+        gl.uniform1f(uShimmerAmp, shimmerAmp);
+
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        const revealRunning = shouldAnimateReveal && (!startTs || ts - startTs < 1750);
+        if (inView && (revealRunning || shimmerOn)) {
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      };
+
+      const uploadSource = (source: HTMLImageElement | HTMLCanvasElement, cacheKey?: string) => {
+        let avg = cacheKey ? maskCache.get(cacheKey) : undefined;
+        if (!avg) {
+          avg = downsampleAndBakeMask(
+            source,
+            xSquares,
+            ySquares,
+            cut,
+            cutWhite,
+            erodeEdges
+          );
+          if (cacheKey) {
+            maskCache.set(cacheKey, avg);
+          }
+        }
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, avg);
+        ready = true;
+        renderFrame(performance.now());
+      };
+
+      const resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const w = Math.max(1, Math.floor(entry.contentRect.width));
+          const h = Math.max(1, Math.floor(entry.contentRect.height));
+          if (Math.abs(canvas.width - w) > 2 || Math.abs(canvas.height - h) > 2) {
+            canvas.width = w;
+            canvas.height = h;
             renderFrame(performance.now());
           }
+        }
+      });
+      resizeObserver.observe(canvas);
+
+      const activeObserver = new IntersectionObserver(
+        (entries) => {
+          const visible = entries[0]?.isIntersecting ?? true;
+          inView = visible;
+          if (visible) {
+            if (!hasRevealed) {
+              hasRevealed = true;
+              startTs = performance.now();
+            }
+            if (ready) {
+              cancelAnimationFrame(rafId);
+              renderFrame(performance.now());
+            }
+          } else {
+            cancelAnimationFrame(rafId);
+          }
+        },
+        { rootMargin: animateOnView ? '0px 0px -8% 0px' : '20% 0px 20% 0px' }
+      );
+      activeObserver.observe(canvas);
+
+      if (mode === 'wordmark') {
+        const resolvedFontFamily =
+          getComputedStyle(document.body).fontFamily || 'Montserrat, Arial, sans-serif';
+        Promise.all([
+          document.fonts.ready,
+          document.fonts.load(`700 100px ${resolvedFontFamily}`).catch(() => []),
+        ])
+          .catch(() => {})
+          .finally(() => {
+            if (disposed) return;
+            const fontToUse =
+              getComputedStyle(document.body).fontFamily || resolvedFontFamily;
+            const cacheKey = `wordmark:${wordmarkText}:${xSquares}:${ySquares}`;
+            const cached = maskCache.get(cacheKey);
+            if (cached) {
+              uploadSource(cached, cacheKey);
+            } else {
+              const texCanvas = buildWordmarkTexture(wordmarkText, xSquares, fontToUse);
+              uploadSource(texCanvas, cacheKey);
+            }
+          });
+      } else if (mode === 'band') {
+        const cacheKey = `band:${xSquares}:${ySquares}`;
+        const cached = maskCache.get(cacheKey);
+        if (cached) {
+          uploadSource(cached, cacheKey);
         } else {
-          cancelAnimationFrame(rafId);
+          const texCanvas = buildBandTexture();
+          uploadSource(texCanvas, cacheKey);
+        }
+      } else if (src) {
+        const cacheKey = `img:${src}:${xSquares}:${ySquares}:${cut}:${cutWhite}:${erodeEdges}`;
+        const cached = maskCache.get(cacheKey);
+        if (cached) {
+          uploadSource(cached, cacheKey);
+        } else {
+          const img = new window.Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            if (!disposed) uploadSource(img, cacheKey);
+          };
+          img.src = src;
+        }
+      }
+
+      cleanupWebGL = () => {
+        cancelAnimationFrame(rafId);
+        resizeObserver.disconnect();
+        activeObserver.disconnect();
+        if (tex) gl.deleteTexture(tex);
+        if (buf) gl.deleteBuffer(buf);
+        gl.deleteProgram(prog);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+      };
+    };
+
+    // Defer WebGL setup until canvas is near the viewport
+    const bootObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          bootObserver.disconnect();
+          initWebGL();
         }
       },
-      { rootMargin: animateOnView ? '0px 0px -8% 0px' : '20% 0px 20% 0px' }
+      { rootMargin: '300px 0px 300px 0px' }
     );
-    intersectionObserver.observe(canvas);
-
-    let disposed = false;
-
-    if (mode === 'wordmark') {
-      const resolvedFontFamily =
-        getComputedStyle(document.body).fontFamily || 'Montserrat, Arial, sans-serif';
-      Promise.all([
-        document.fonts.ready,
-        document.fonts.load(`800 100px ${resolvedFontFamily}`).catch(() => []),
-      ])
-        .catch(() => {})
-        .finally(() => {
-          if (disposed) return;
-          const fontToUse =
-            getComputedStyle(document.body).fontFamily || resolvedFontFamily;
-          const texCanvas = buildWordmarkTexture(wordmarkText, xSquares, fontToUse);
-          uploadSource(texCanvas);
-        });
-    } else if (mode === 'band') {
-      const texCanvas = buildBandTexture();
-      uploadSource(texCanvas);
-    } else if (src) {
-      const img = new window.Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        if (!disposed) uploadSource(img);
-      };
-      img.src = src;
-    }
+    bootObserver.observe(canvas);
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
-      intersectionObserver.disconnect();
-      if (tex) gl.deleteTexture(tex);
-      if (buf) gl.deleteBuffer(buf);
-      gl.deleteProgram(prog);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
+      bootObserver.disconnect();
+      if (cleanupWebGL) cleanupWebGL();
     };
   }, [
     src,

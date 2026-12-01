@@ -7,47 +7,33 @@ export function HeroLights() {
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 pointer-events-none z-10 overflow-hidden select-none"
+      className="absolute inset-0 pointer-events-none z-10 overflow-hidden select-none mix-blend-screen"
+      style={{ contain: 'layout paint' }}
     >
-      {/* Layer 1: Ambient Warm Golden Light Wash (radiates softly across the courtyard feature wall) */}
-      <div className="absolute inset-0 bh-ambient-bloom will-change-[opacity,filter]">
+      {/* Outer Wall Sconces (2 outer vertical tubes): Resting base + downward flowing light stream */}
+      <div className="absolute inset-0 opacity-25 mix-blend-screen">
         <Image
-          src="/assets/feature-wall-ambient-bloom.png"
+          src="/assets/feature-wall-sconces-outer-halo.webp"
           alt=""
           fill
           priority
           sizes="100vw"
           referrerPolicy="no-referrer"
-          className="object-cover object-[50%_36%] mix-blend-screen pointer-events-none opacity-85"
+          className="object-cover object-[50%_36%] pointer-events-none"
         />
       </div>
-
-      {/* Base Resting Sconce Layer: ensures the 4 wall sconce tubes have steady warm luminescence */}
-      <div className="absolute inset-0 bh-sconces-base pointer-events-none">
+      <div className="absolute inset-0 bh-sconces-flow-outer mix-blend-screen">
         <Image
-          src="/assets/feature-wall-sconces-outer.png"
+          src="/assets/feature-wall-sconces-outer-halo.webp"
           alt=""
           fill
           priority
           sizes="100vw"
           referrerPolicy="no-referrer"
-          className="object-cover object-[50%_36%] mix-blend-screen pointer-events-none"
+          className="object-cover object-[50%_36%] pointer-events-none"
         />
         <Image
-          src="/assets/feature-wall-sconces-inner.png"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          referrerPolicy="no-referrer"
-          className="object-cover object-[50%_36%] mix-blend-screen pointer-events-none"
-        />
-      </div>
-
-      {/* Layer 2: Outer Sconces - Downward flowing light stream */}
-      <div className="absolute inset-0 bh-sconces-flow-outer will-change-[mask-position,filter]">
-        <Image
-          src="/assets/feature-wall-sconces-outer.png"
+          src="/assets/feature-wall-sconces-outer-core.webp"
           alt=""
           fill
           priority
@@ -57,10 +43,30 @@ export function HeroLights() {
         />
       </div>
 
-      {/* Layer 3: Inner Sconces - Downward flowing light stream */}
-      <div className="absolute inset-0 bh-sconces-flow-inner will-change-[mask-position,filter]">
+      {/* Inner Wall Sconces (2 inner vertical tubes): Resting base + downward flowing light stream */}
+      <div className="absolute inset-0 opacity-25 mix-blend-screen">
         <Image
-          src="/assets/feature-wall-sconces-inner.png"
+          src="/assets/feature-wall-sconces-inner-halo.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          referrerPolicy="no-referrer"
+          className="object-cover object-[50%_36%] pointer-events-none"
+        />
+      </div>
+      <div className="absolute inset-0 bh-sconces-flow-inner mix-blend-screen">
+        <Image
+          src="/assets/feature-wall-sconces-inner-halo.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          referrerPolicy="no-referrer"
+          className="object-cover object-[50%_36%] pointer-events-none"
+        />
+        <Image
+          src="/assets/feature-wall-sconces-inner-core.webp"
           alt=""
           fill
           priority
@@ -70,16 +76,27 @@ export function HeroLights() {
         />
       </div>
 
-      {/* Layer 4: Top Center Pendant Lantern with Warm Radial Downward Corona */}
-      <div className="absolute inset-0 bh-pendant-lantern will-change-[opacity,filter]">
+      {/* Top Center Pendant Lantern: Tight warm radial halo + live tungsten filament core */}
+      <div className="absolute inset-0 bh-pendant-halo mix-blend-screen will-change-[opacity]">
         <Image
-          src="/assets/feature-wall-pendant.png"
+          src="/assets/feature-wall-pendant-halo.webp"
           alt=""
           fill
           priority
           sizes="100vw"
           referrerPolicy="no-referrer"
-          className="object-cover object-[50%_36%] mix-blend-screen pointer-events-none"
+          className="object-cover object-[50%_36%] pointer-events-none"
+        />
+      </div>
+      <div className="absolute inset-0 bh-pendant-core mix-blend-screen will-change-[opacity]">
+        <Image
+          src="/assets/feature-wall-pendant-core.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          referrerPolicy="no-referrer"
+          className="object-cover object-[50%_36%] pointer-events-none"
         />
       </div>
     </div>

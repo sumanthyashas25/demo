@@ -7,14 +7,24 @@ import {
   signInWithPopup,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import {
+  collection,
+  doc,
+  getDoc,
+  onSnapshot,
+  orderBy,
+  query,
+} from 'firebase/firestore';
 import {
   auth,
   db,
   googleProvider,
+  handleFirestoreError,
+  OperationType,
   PRIMARY_ADMIN_EMAIL,
   testConnection,
 } from '@/lib/firebase';
+import { DEFAULT_MENU_ITEMS, MenuItemRecord } from '@/lib/menu-defaults';
 
 interface FirebaseContextValue {
   user: User | null;
@@ -23,6 +33,9 @@ interface FirebaseContextValue {
   isPrimaryAdmin: boolean;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
+  menuItems: MenuItemRecord[];
+  menuSyncedFromDb: boolean;
+  menuLoading: boolean;
 }
 
 const FirebaseContext = createContext<FirebaseContextValue>({
@@ -32,6 +45,9 @@ const FirebaseContext = createContext<FirebaseContextValue>({
   isPrimaryAdmin: false,
   signInWithGoogle: async () => {},
   signOut: async () => {},
+  menuItems: DEFAULT_MENU_ITEMS,
+  menuSyncedFromDb: false,
+  menuLoading: true,
 });
 
 export function FirebaseProvider({ children }: { children: React.ReactNode }) {
@@ -39,11 +55,20 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isPrimaryAdmin, setIsPrimaryAdmin] = useState(false);
+  const [menuItems, setMenuItems] = useState<MenuItemRecord[]>(DEFAULT_MENU_ITEMS);
+  const [menuSyncedFromDb, setMenuSyncedFromDb] = useState(false);
+  const [menuLoading, setMenuLoading] = useState(true);
 
   useEffect(() => {
-    void testConnection();
+    const connTimer = setTimeout(() => {
+      void testConnection();
+    }, 1200);
 
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+    const menuFailsafeTimer = setTimeout(() => {
+      setMenuLoading(false);
+    }, 850);
+
+    const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       if (!currentUser || !currentUser.email || !currentUser.emailVerified) {
         setIsAdmin(false);
@@ -72,7 +97,62 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
-    return () => unsubscribe();
+    const menuQuery = query(
+      collection(db, 'menuItems'),
+      orderBy('sortOrder', 'asc')
+    );
+    const unsubscribeMenu = onSnapshot(
+      menuQuery,
+      (snapshot) => {
+        clearTimeout(menuFailsafeTimer);
+        if (snapshot.empty) {
+          setMenuItems(DEFAULT_MENU_ITEMS);
+          setMenuSyncedFromDb(false);
+        } else {
+          const liveItems: MenuItemRecord[] = snapshot.docs.map((docSnap) => {
+            const data = docSnap.data();
+            return {
+              id: docSnap.id,
+              name: String(data.name ?? ''),
+              section: data.section === 'bar' ? 'bar' : 'food',
+              category: String(data.category ?? ''),
+              description: String(data.description ?? ''),
+              price: Number(data.price ?? 0),
+              dietary:
+                data.dietary === 'veg' ||
+                data.dietary === 'non-veg' ||
+                data.dietary === 'egg' ||
+                data.dietary === 'beverage'
+                  ? data.dietary
+                  : 'veg',
+              available: Boolean(data.available ?? true),
+              featured: Boolean(data.featured ?? false),
+              sortOrder: Number(data.sortOrder ?? 100),
+              updatedBy: data.updatedBy ? String(data.updatedBy) : undefined,
+            };
+          });
+          setMenuItems(liveItems);
+          setMenuSyncedFromDb(true);
+        }
+        setMenuLoading(false);
+      },
+      (error) => {
+        clearTimeout(menuFailsafeTimer);
+        setMenuLoading(false);
+        try {
+          handleFirestoreError(error, OperationType.GET, 'menuItems');
+        } catch {
+          setMenuItems(DEFAULT_MENU_ITEMS);
+        }
+      }
+    );
+
+    return () => {
+      clearTimeout(connTimer);
+      clearTimeout(menuFailsafeTimer);
+      unsubscribeAuth();
+      unsubscribeMenu();
+    };
   }, []);
 
   const signInWithGoogle = async () => {
@@ -92,6 +172,9 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
         isPrimaryAdmin,
         signInWithGoogle,
         signOut,
+        menuItems,
+        menuSyncedFromDb,
+        menuLoading,
       }}
     >
       {children}

@@ -8,10 +8,12 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PageTransition } from '@/components/PageTransition';
 import { AmbientBars } from '@/components/AmbientBars';
+import { ReserveTransitionProvider } from '@/components/ReserveTableTransition';
+import { BarrelLoader } from '@/components/BarrelLoader';
 
 const montserrat = Montserrat({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-montserrat',
   display: 'swap',
 });
@@ -124,12 +126,15 @@ export default function RootLayout({
         />
         <ErrorBoundary>
           <FirebaseProvider>
-            <SiteHeader />
-            <main className="flex-1">
-              <PageTransition>{children}</PageTransition>
-            </main>
-            <SiteFooter />
-            <AmbientBars />
+            <BarrelLoader />
+            <ReserveTransitionProvider>
+              <SiteHeader />
+              <main className="flex-1">
+                <PageTransition>{children}</PageTransition>
+              </main>
+              <SiteFooter />
+              <AmbientBars />
+            </ReserveTransitionProvider>
           </FirebaseProvider>
         </ErrorBoundary>
       </body>

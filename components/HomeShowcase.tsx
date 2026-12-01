@@ -16,6 +16,7 @@ import { useMenu } from '@/hooks/use-menu';
 import { SlatCanvas } from '@/components/SlatCanvas';
 import { MagneticWrap } from '@/components/MagneticWrap';
 import { HeroLights } from '@/components/HeroLights';
+import { ReserveTableButton } from '@/components/ReserveTableTransition';
 
 const PROLOGUE_PHRASES = [
   'WHERE GOOD FOOD',
@@ -99,11 +100,6 @@ export function HomeShowcase() {
     offset: ['start 75%', 'end 65%'],
   });
 
-  const heroScale = useTransform(
-    heroProgress,
-    [0.15, 0.95],
-    [1, 1]
-  );
   const heroOverlayOpacity = useTransform(
     heroProgress,
     [0.25, 0.75],
@@ -155,7 +151,7 @@ export function HomeShowcase() {
               alt="Barrel House Bar & Kitchen golden circular emblem feature wall on Bannerghatta Road"
               fill
               priority
-              quality={85}
+              quality={82}
               sizes="100vw"
               referrerPolicy="no-referrer"
               className="object-cover object-[50%_36%]"
@@ -269,33 +265,26 @@ export function HomeShowcase() {
               }}
             />
 
-            {/* Dynamic 3D Floating, Tilt & Shimmer Wave Animation with Puncture & Liquid Flow Interaction */}
+            {/* Interactive Barrel Stack (GPU-light hover & tap without heavy multi-pass drop-shadow blur) */}
             <motion.div
               onClick={handleBarrelClick}
               animate={
                 shouldReduceMotion
                   ? undefined
                   : {
-                      y: [0, -16, 0],
-                      rotateZ: [-1, 1.4, -1],
-                      rotateY: [-4, 4, -4],
-                      scale: [1, 1.025, 1],
+                      y: [0, -10, 0],
                     }
               }
               transition={
                 shouldReduceMotion
                   ? undefined
                   : {
-                      duration: 7,
+                      duration: 6.5,
                       repeat: Infinity,
                       ease: 'easeInOut',
                     }
               }
-              className="relative w-[92%] h-[92%] flex items-center justify-center cursor-pointer pointer-events-auto group"
-              style={{
-                filter:
-                  'drop-shadow(0 20px 35px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 32px rgba(223, 184, 108, 0.26))',
-              }}
+              className="relative w-[92%] h-[92%] flex items-center justify-center cursor-pointer pointer-events-auto group will-change-transform"
               title="Click anywhere on the barrels to puncture & pour golden liquid"
             >
               <div className="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-[#141210]/95 border border-[#c89d54]/60 text-[#dfb86c] text-[10px] uppercase tracking-widest px-3 py-1 rounded-full pointer-events-none shadow-xl z-30 whitespace-nowrap">
@@ -346,14 +335,14 @@ export function HomeShowcase() {
                   src={VENUE_IMAGES.barrel}
                   alt="Stacked oak barrels at Barrel House Bar & Kitchen"
                   fill
-                  quality={95}
+                  quality={82}
                   sizes="(max-width: 640px) 88vw, (max-width: 1024px) 540px, 680px"
                   referrerPolicy="no-referrer"
                   className="object-contain object-bottom-left select-none contrast-125 brightness-95 sepia-[0.3]"
                 />
               </div>
 
-              {/* Layer 2: Signature Golden Slat Lines Canvas with dynamic wave shimmer */}
+              {/* Layer 2: Signature Golden Slat Lines Canvas (single GPU bake, no 60fps loop) */}
               <div className="relative w-full h-full pointer-events-none">
                 <SlatCanvas
                   src={VENUE_IMAGES.barrel}
@@ -362,10 +351,10 @@ export function HomeShowcase() {
                   cut={0.0}
                   cutWhite={1.1}
                   invert={true}
-                  ambientShimmer={true}
+                  ambientShimmer={false}
                   config={{
-                    xSquares: 170,
-                    ySquares: 170,
+                    xSquares: 108,
+                    ySquares: 108,
                     blackPoint: 15,
                     whitePoint: 240,
                     minSquareWidth: 0.06,
@@ -449,8 +438,8 @@ export function HomeShowcase() {
             flipX
             cut={0.03}
             config={{
-              xSquares: 120,
-              ySquares: 140,
+              xSquares: 80,
+              ySquares: 96,
               blackPoint: 30,
               whitePoint: 230,
               gamma: 0.7,
@@ -488,12 +477,9 @@ export function HomeShowcase() {
 
               <div className="pt-2 flex flex-wrap items-center gap-4">
                 <MagneticWrap>
-                  <Link
-                    href="/reservations"
-                    className="inline-flex items-center justify-center min-h-[44px] px-7 py-2.5 rounded-full bg-[#0b0a09] text-[#f4efe6] hover:bg-[#c89d54] hover:text-[#0b0a09] text-xs font-bold uppercase tracking-[0.12em] transition-colors whitespace-nowrap"
-                  >
+                  <ReserveTableButton variant="dark">
                     Reserve Table
-                  </Link>
+                  </ReserveTableButton>
                 </MagneticWrap>
                 <Link
                   href="/experiences"
@@ -539,7 +525,7 @@ export function HomeShowcase() {
                         src={card.image}
                         alt={card.alt}
                         fill
-                        quality={85}
+                        quality={82}
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 35vw"
                         referrerPolicy="no-referrer"
                         className="object-cover card-zoom"
@@ -677,7 +663,7 @@ export function HomeShowcase() {
                   src={VENUE_IMAGES.exterior}
                   alt="Barrel House Bar & Kitchen building on Bannerghatta Road"
                   fill
-                  quality={85}
+                  quality={82}
                   sizes="(max-width: 1024px) 100vw, 42vw"
                   referrerPolicy="no-referrer"
                   className="object-cover"
@@ -742,12 +728,9 @@ export function HomeShowcase() {
 
               <div className="flex flex-wrap items-center gap-4">
                 <MagneticWrap>
-                  <Link
-                    href="/reservations"
-                    className="inline-flex items-center justify-center min-h-[44px] px-7 py-2.5 rounded-full bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] text-xs font-bold uppercase tracking-[0.12em] transition-colors whitespace-nowrap"
-                  >
+                  <ReserveTableButton variant="gold">
                     Book a Table
-                  </Link>
+                  </ReserveTableButton>
                 </MagneticWrap>
                 <a
                   href={VENUE.mapsUrl}

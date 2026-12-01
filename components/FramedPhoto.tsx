@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'motion/react';
 
@@ -32,6 +32,7 @@ export function FramedPhoto({
   className = '',
 }: FramedPhotoProps) {
   const shouldReduceMotion = useReducedMotion();
+  const [loaded, setLoaded] = useState(false);
 
   const outerFrame =
     variant === 'dark'
@@ -45,12 +46,12 @@ export function FramedPhoto({
 
   return (
     <motion.figure
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
+      initial={shouldReduceMotion || priority ? false : { opacity: 0, y: 10 }}
+      whileInView={priority ? undefined : { opacity: 1, y: 0 }}
+      viewport={priority ? undefined : { once: true, amount: 0.08 }}
       transition={{
-        duration: 0.5,
-        delay,
+        duration: 0.28,
+        delay: priority ? 0 : delay,
         ease: [0.25, 1, 0.5, 1],
       }}
       className={`group p-2 sm:p-2.5 rounded-xl ${outerFrame} ${className}`}
@@ -62,15 +63,24 @@ export function FramedPhoto({
       }}
     >
       <div className={`relative w-full ${aspectClass} overflow-hidden rounded-lg bg-[#0b0a09] ${innerBorder}`}>
+        {!priority && !loaded && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bh-skeleton"
+          />
+        )}
         <Image
           src={src}
           alt={alt}
           fill
           priority={priority}
           sizes={sizes}
-          quality={85}
+          quality={82}
           referrerPolicy="no-referrer"
-          className={`object-cover ${objectPositionClass} card-zoom`}
+          onLoad={() => setLoaded(true)}
+          className={`object-cover ${objectPositionClass} card-zoom transition-opacity duration-300 ${
+            priority || loaded ? 'opacity-100' : 'opacity-0'
+          }`}
         />
       </div>
 

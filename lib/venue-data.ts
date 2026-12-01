@@ -38,20 +38,17 @@ export const VENUE = {
 } as const;
 
 export const VENUE_IMAGES = {
-  logo: '/assets/aistudio/logo_813e5bf9.jpg',
-  logoWhite: '/assets/barrel-house-logo-white.png',
-  goldenFeatureWall: '/assets/aistudio/Barrel_House_Golden_Feature_Wall_3c93422c.png',
+  logoWhite: '/assets/barrel-house-logo-white.webp',
+  goldenFeatureWall: '/assets/aistudio/Barrel_House_Golden_Feature_Wall_3c93422c.webp',
   barCounter: '/assets/aistudio/unnamed_4d71a2d8.webp',
   muralCourtyard: '/assets/aistudio/unnamed__1__e001fea2.webp',
-  exterior: '/assets/aistudio/unnamed__1__d5116d5a.jpg',
-  goldWallPortrait: '/assets/aistudio/unnamed_02da487d.jpg',
+  exterior: '/assets/aistudio/unnamed__1__d5116d5a.webp',
+  goldWallPortrait: '/assets/aistudio/unnamed_02da487d.webp',
   goldWallSquare:
     '/assets/aistudio/barrel-house-bannerghatta-road-bangalore-fine-dining-restaurants-rs-1000-to-rs-2000--z70feu6jde-250_0e7c3db8.webp',
   sportsScreen: '/assets/aistudio/unnamed__3__6f7688d7.webp',
   mezzanine: '/assets/aistudio/unnamed__2__a8ad018d.webp',
-  barrel: '/assets/barrel-pyramid-cutout.png',
-  barrelOriginal: '/assets/aistudio/images__1__c8640d6a.jpg',
-  barrelLegacy: '/assets/aistudio/natural-oak-wooden-barrel_244b5893.jpg',
+  barrel: '/assets/barrel-pyramid-cutout.webp',
 } as const;
 
 export const GALLERY_ITEMS = [

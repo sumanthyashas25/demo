@@ -102,9 +102,9 @@ export function ContactForm({
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-10 sm:py-14 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
+              transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }}
               className="lg:col-span-6 space-y-5"
             >
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#dfb86c]">
@@ -120,7 +120,7 @@ export function ContactForm({
 
             <div className="lg:col-span-6">
               <FramedPhoto
-                src={VENUE_IMAGES.exterior}
+                src="/assets/aistudio/unnamed__1__0abfdfe9.webp"
                 alt="Barrel House Bar & Kitchen building facade on Bannerghatta Road"
                 kicker="Bannerghatta Road"
                 caption="53/A Pai Layout, Kalena Agrahara · Near Royal Meenakshi Mall"

@@ -13,6 +13,7 @@ import {
 } from '@/lib/venue-data';
 import { FramedPhoto } from '@/components/FramedPhoto';
 import { MagneticWrap } from '@/components/MagneticWrap';
+import { ReserveTableButton } from '@/components/ReserveTableTransition';
 
 const GALLERY_CATEGORIES = [
   'All',
@@ -23,10 +24,43 @@ const GALLERY_CATEGORIES = [
   'Outdoor & Facade',
 ] as const;
 
+function GalleryGridSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading venue gallery"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+    >
+      {Array.from({ length: 6 }).map((_, idx) => (
+        <div
+          key={idx}
+          className="p-2 sm:p-2.5 bg-[#0b0a09] border border-[#c89d54]/40"
+        >
+          <div className="aspect-[4/3] w-full bh-skeleton border border-[#c89d54]/20" />
+          <div className="px-2 pt-3 pb-1.5 flex items-end justify-between gap-3">
+            <div className="space-y-2 flex-1">
+              <div className="h-3 w-20 rounded bh-skeleton" />
+              <div className="h-5 w-3/4 rounded bh-skeleton" />
+            </div>
+            <div className="h-8 w-8 rounded-full bh-skeleton shrink-0" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function ExperiencesView() {
   const shouldReduceMotion = useReducedMotion();
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [loadedPhotos, setLoadedPhotos] = useState<Record<string, boolean>>({});
+  const [galleryReady, setGalleryReady] = useState(false);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setGalleryReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const filteredGallery = useMemo(() => {
     if (activeCategory === 'All') return [...GALLERY_ITEMS];
@@ -64,9 +98,9 @@ export function ExperiencesView() {
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-10 sm:py-14 lg:py-16 border-b border-[#c89d54]/18">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.25, 1, 0.5, 1] }}
+              transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }}
               className="lg:col-span-6 space-y-5"
             >
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#dfb86c]">
@@ -80,12 +114,9 @@ export function ExperiencesView() {
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-1">
                 <MagneticWrap>
-                  <Link
-                    href="/reservations"
-                    className="inline-flex items-center justify-center min-h-[44px] px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] transition-colors whitespace-nowrap"
-                  >
+                  <ReserveTableButton variant="gold">
                     Reserve Table
-                  </Link>
+                  </ReserveTableButton>
                 </MagneticWrap>
                 <Link
                   href="/contact?subject=Private%20Event%20Inquiry"
@@ -115,17 +146,9 @@ export function ExperiencesView() {
         {/* Numbered Experiences Grid */}
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-14 sm:py-20">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 lg:gap-x-10 gap-y-10 sm:gap-y-12">
-            {EXPERIENCES_LIST.map((exp, idx) => (
-              <motion.div
+            {EXPERIENCES_LIST.map((exp) => (
+              <div
                 key={exp.number}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{
-                  duration: 0.4,
-                  delay: idx * 0.05,
-                  ease: [0.25, 1, 0.5, 1],
-                }}
                 className="border-t border-[#c89d54]/35 pt-6 space-y-3"
               >
                 <span className="text-2xl sm:text-3xl font-bold text-[#dfb86c] tabular-nums block">
@@ -137,7 +160,7 @@ export function ExperiencesView() {
                 <p className="text-sm font-normal text-[#e4dbcc] leading-relaxed">
                   {exp.description}
                 </p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -173,28 +196,17 @@ export function ExperiencesView() {
                     Plan an Event
                   </Link>
                 </MagneticWrap>
-                <Link
-                  href="/reservations"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] border border-[#0b0a09]/30 text-[#0b0a09] hover:border-[#0b0a09] transition-colors whitespace-nowrap"
-                >
+                <ReserveTableButton variant="outline">
                   <span>Reserve Group Table</span>
                   <ArrowUpRight className="h-4 w-4" />
-                </Link>
+                </ReserveTableButton>
               </div>
             </motion.div>
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {CELEBRATION_TYPES.map((type, i) => (
-                <motion.div
+                <div
                   key={type}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.1 }}
-                  transition={{
-                    duration: 0.35,
-                    delay: i * 0.04,
-                    ease: [0.25, 1, 0.5, 1],
-                  }}
                   className="border border-[#0b0a09]/18 bg-[#ffffff]/70 hover:border-[#8c6a2b] transition-colors p-5 flex items-center justify-between gap-4"
                 >
                   <div>
@@ -212,7 +224,7 @@ export function ExperiencesView() {
                   >
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -251,56 +263,68 @@ export function ExperiencesView() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredGallery.map((photo, index) => (
-              <motion.button
-                key={photo.id}
-                type="button"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.08 }}
-                transition={{
-                  duration: 0.4,
-                  delay: (index % 3) * 0.06,
-                  ease: [0.25, 1, 0.5, 1],
-                }}
-                onClick={() => setLightboxIndex(index)}
-                className="group p-2 sm:p-2.5 bg-[#0b0a09] border border-[#c89d54]/55 hover:border-[#c89d54] text-left cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b0a09]"
-                style={{
-                  boxShadow: '0 14px 30px rgba(11, 10, 9, 0.16)',
-                }}
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#141210] border border-[#c89d54]/30">
-                  <Image
-                    src={photo.src}
-                    alt={photo.title}
-                    fill
-                    quality={85}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    referrerPolicy="no-referrer"
-                    className="object-cover card-zoom"
-                  />
-                </div>
-
-                <div className="px-2 pt-3 pb-1.5 flex items-end justify-between gap-3 text-[#f4efe6]">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#dfb86c] mb-0.5">
-                      {photo.category}
-                    </p>
-                    <h3 className="text-base sm:text-lg font-semibold leading-snug">
-                      {photo.title}
-                    </h3>
-                  </div>
-                  <span
-                    aria-hidden="true"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-[#c89d54] text-[#dfb86c] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"
+          {!galleryReady ? (
+            <GalleryGridSkeleton />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredGallery.map((photo, index) => {
+                const isPhotoLoaded = Boolean(loadedPhotos[photo.id]);
+                return (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    onClick={() => setLightboxIndex(index)}
+                    className="group p-2 sm:p-2.5 bg-[#0b0a09] border border-[#c89d54]/55 hover:border-[#c89d54] text-left cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b0a09]"
+                    style={{
+                      boxShadow: '0 14px 30px rgba(11, 10, 9, 0.16)',
+                    }}
                   >
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </motion.button>
-            ))}
-          </div>
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#141210] border border-[#c89d54]/30">
+                      {!isPhotoLoaded && (
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0 bh-skeleton"
+                        />
+                      )}
+                      <Image
+                        src={photo.src}
+                        alt={photo.title}
+                        fill
+                        quality={82}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        referrerPolicy="no-referrer"
+                        onLoad={() =>
+                          setLoadedPhotos((prev) =>
+                            prev[photo.id] ? prev : { ...prev, [photo.id]: true }
+                          )
+                        }
+                        className={`object-cover card-zoom transition-opacity duration-300 ${
+                          isPhotoLoaded ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
+                    </div>
+
+                    <div className="px-2 pt-3 pb-1.5 flex items-end justify-between gap-3 text-[#f4efe6]">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#dfb86c] mb-0.5">
+                          {photo.category}
+                        </p>
+                        <h3 className="text-base sm:text-lg font-semibold leading-snug">
+                          {photo.title}
+                        </h3>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-[#c89d54] text-[#dfb86c] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"
+                      >
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
       </div>
 
@@ -347,7 +371,8 @@ export function ExperiencesView() {
                 src={activePhoto.src}
                 alt={activePhoto.title}
                 fill
-                quality={90}
+                priority
+                quality={85}
                 sizes="90vw"
                 referrerPolicy="no-referrer"
                 className="object-contain"
