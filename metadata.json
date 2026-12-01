@@ -1,0 +1,6 @@
+{
+  "name": "Barrel House Bar & Kitchen",
+  "description": "Multi-page restaurant, pub, and restobar web application for Barrel House Bar & Kitchen on Bannerghatta Road, Bengaluru, featuring live menu management, table reservations, and customer inquiries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

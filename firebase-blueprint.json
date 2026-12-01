@@ -1,0 +1,289 @@
+{
+  "entities": {
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "A food or beverage item served at Barrel House Bar & Kitchen, managed by restaurant staff.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Dish or drink title."
+        },
+        "section": {
+          "type": "string",
+          "enum": ["food", "bar"],
+          "description": "Top-level menu division: food or bar."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Menu category such as Tandoori Specialities or Signature Cocktails."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 350,
+          "description": "Short culinary or tasting description."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price in INR."
+        },
+        "dietary": {
+          "type": "string",
+          "enum": ["veg", "non-veg", "egg", "beverage"],
+          "description": "Dietary classification."
+        },
+        "available": {
+          "type": "boolean",
+          "description": "Whether the item is currently available."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the item is highlighted as a house favourite."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID or email of the staff member who last modified the item."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "name",
+        "section",
+        "category",
+        "description",
+        "price",
+        "dietary",
+        "available",
+        "featured",
+        "sortOrder",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "A table reservation request submitted by a guest.",
+      "type": "object",
+      "properties": {
+        "bookingRef": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^BH-[A-Z0-9]+$",
+          "description": "Human-readable reservation reference."
+        },
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Full name of the guest."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "description": "Contact phone number."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Guest email address."
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Reservation date in YYYY-MM-DD format."
+        },
+        "timeSlot": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 30,
+          "description": "Selected seating time."
+        },
+        "partySize": {
+          "type": "number",
+          "description": "Number of guests."
+        },
+        "seatingArea": {
+          "type": "string",
+          "enum": ["Indoor Lounge", "Mezzanine", "Outdoor Seating", "Sports Screen Zone", "Bar Counter"],
+          "description": "Preferred seating area."
+        },
+        "occasion": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Dining occasion."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Special requests or dietary notes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "seated", "cancelled"],
+          "description": "Booking lifecycle status."
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Authenticated user UID if signed in, or 'guest'."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "bookingRef",
+        "guestName",
+        "phone",
+        "email",
+        "date",
+        "timeSlot",
+        "partySize",
+        "seatingArea",
+        "occasion",
+        "notes",
+        "status",
+        "userId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "A customer contact message or private event inquiry.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Sender full name."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Sender email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "description": "Sender phone number."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Inquiry topic."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1500,
+          "description": "Message body."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "replied", "archived"],
+          "description": "Staff triage status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status update."
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "subject",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StaffAdmin": {
+      "title": "StaffAdmin",
+      "description": "Authorized Barrel House staff member allowed to manage menu items, reservations, and inquiries.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Staff Google email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["manager", "staff"],
+          "description": "Staff access tier."
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Admin email that granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when granted."
+        }
+      },
+      "required": ["email", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Publicly readable menu catalog writable only by verified staff admins."
+    },
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Table reservations. Publicly creatable with strict schema/status='pending'; readable and mutable only by staff admins or the authenticated owner."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Contact and event inquiries. Publicly creatable with status='new'; readable and mutable only by staff admins."
+    },
+    "/staffAdmins/{adminEmail}": {
+      "schema": { "$ref": "#/entities/StaffAdmin" },
+      "description": "Allowlist of additional staff emails managed by the primary owner."
+    }
+  }
+}
