@@ -19,6 +19,7 @@ import {
   auth,
   db,
   googleProvider,
+  staffGoogleProvider,
   handleFirestoreError,
   OperationType,
   PRIMARY_ADMIN_EMAIL,
@@ -32,6 +33,7 @@ interface FirebaseContextValue {
   isAdmin: boolean;
   isPrimaryAdmin: boolean;
   signInWithGoogle: () => Promise<void>;
+  signInStaffWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   menuItems: MenuItemRecord[];
   menuSyncedFromDb: boolean;
@@ -44,6 +46,7 @@ const FirebaseContext = createContext<FirebaseContextValue>({
   isAdmin: false,
   isPrimaryAdmin: false,
   signInWithGoogle: async () => {},
+  signInStaffWithGoogle: async () => {},
   signOut: async () => {},
   menuItems: DEFAULT_MENU_ITEMS,
   menuSyncedFromDb: false,
@@ -159,6 +162,10 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     await signInWithPopup(auth, googleProvider);
   };
 
+  const signInStaffWithGoogle = async () => {
+    await signInWithPopup(auth, staffGoogleProvider);
+  };
+
   const signOut = async () => {
     await firebaseSignOut(auth);
   };
@@ -171,6 +178,7 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
         isAdmin,
         isPrimaryAdmin,
         signInWithGoogle,
+        signInStaffWithGoogle,
         signOut,
         menuItems,
         menuSyncedFromDb,

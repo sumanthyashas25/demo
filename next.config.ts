@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   },
   // Allow access to remote image placeholder and serve modern fast image formats.
   images: {
+    loader: 'custom',
+    loaderFile: './lib/image-loader.ts',
     formats: ['image/webp'],
     remotePatterns: [
       {
@@ -20,7 +22,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  output: 'standalone',
+  output: 'export',
   experimental: {
     optimizePackageImports: ['lucide-react', 'motion'],
   },

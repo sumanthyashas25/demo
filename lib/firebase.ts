@@ -12,7 +12,13 @@ export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-export const PRIMARY_ADMIN_EMAIL = 'sumanthyashas25@gmail.com';
+export const PRIMARY_ADMIN_EMAIL = 'xdotmax@gmail.com';
+
+export const staffGoogleProvider = new GoogleAuthProvider();
+staffGoogleProvider.setCustomParameters({
+  prompt: 'select_account',
+  login_hint: PRIMARY_ADMIN_EMAIL,
+});
 
 export enum OperationType {
   CREATE = 'create',

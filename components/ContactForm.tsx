@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'motion/react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import {
@@ -26,15 +27,20 @@ const SUBJECT_OPTIONS = [
 ] as const;
 
 export function ContactForm({
-  initialSubject = 'General Inquiry',
+  initialSubject,
 }: {
   initialSubject?: string;
 }) {
+  const searchParams = useSearchParams();
+  const paramSubject = searchParams.get('subject')?.trim().slice(0, 100);
+  const resolvedInitialSubject =
+    paramSubject || initialSubject || 'General Inquiry';
+
   const shouldReduceMotion = useReducedMotion();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [subject, setSubject] = useState<string>(initialSubject);
+  const [subject, setSubject] = useState<string>(resolvedInitialSubject);
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');

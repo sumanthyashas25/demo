@@ -24,7 +24,12 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { db, handleFirestoreError, OperationType } from '@/lib/firebase';
+import {
+  db,
+  handleFirestoreError,
+  OperationType,
+  PRIMARY_ADMIN_EMAIL,
+} from '@/lib/firebase';
 import { useFirebase } from '@/components/FirebaseProvider';
 import { useMenu } from '@/hooks/use-menu';
 import {
@@ -86,7 +91,7 @@ export function StaffPortal() {
     authReady,
     isAdmin,
     isPrimaryAdmin,
-    signInWithGoogle,
+    signInStaffWithGoogle,
     signOut,
   } = useFirebase();
   const { items: menuItems, isSyncedFromDb } = useMenu();
@@ -542,13 +547,16 @@ export function StaffPortal() {
             <p className="text-sm font-normal text-[#e4dbcc] leading-relaxed">
               Sign in with your authorized Barrel House Google account to update daily food and bar items, confirm table bookings, and reply to guest inquiries.
             </p>
+            <p className="text-xs text-[#dfb86c]/90">
+              Default staff sign-in: <span className="font-semibold text-[#f4efe6]">{PRIMARY_ADMIN_EMAIL}</span>
+            </p>
           </div>
           <button
             type="button"
-            onClick={() => void signInWithGoogle()}
+            onClick={() => void signInStaffWithGoogle()}
             className="w-full min-h-[46px] px-6 py-3 rounded-full text-xs font-bold uppercase tracking-[0.14em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] transition-colors cursor-pointer"
           >
-            Sign In with Google
+            Sign In as {PRIMARY_ADMIN_EMAIL}
           </button>
         </div>
       </div>
