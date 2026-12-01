@@ -8,10 +8,9 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  // Allow access to remote image placeholder and serve modern fast image formats.
+  // Static HTML export compatible image settings for Cloudflare Pages
   images: {
-    loader: 'custom',
-    loaderFile: './lib/image-loader.ts',
+    unoptimized: true,
     formats: ['image/webp'],
     remotePatterns: [
       {
@@ -23,6 +22,7 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'export',
+  trailingSlash: true,
   experimental: {
     optimizePackageImports: ['lucide-react', 'motion'],
   },

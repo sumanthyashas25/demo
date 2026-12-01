@@ -409,6 +409,7 @@ export function ReservationForm() {
                         id="res-date"
                         type="date"
                         required
+                        suppressHydrationWarning
                         min={getTodayDateString()}
                         value={date}
                         onChange={(e) => setDate(e.target.value)}

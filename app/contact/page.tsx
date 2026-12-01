@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { ContactForm } from '@/components/ContactForm';
 
 export const metadata: Metadata = {
@@ -9,9 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  return (
-    <Suspense fallback={<div className="min-h-[60vh] bg-[#0b0a09]" />}>
-      <ContactForm />
-    </Suspense>
-  );
+  return <ContactForm />;
 }

@@ -66,9 +66,16 @@ export function ReserveTransitionProvider({
 
   // Close the overlay once both minimum animation beat and navigation complete
   const minAnimationDoneRef = useRef(false);
+  const normalizeRoute = (p: string) =>
+    p.length > 1 && p.endsWith('/') ? p.slice(0, -1) : p;
 
   useEffect(() => {
-    if (isOpen && navTriggered && minAnimationDoneRef.current && pathname === targetHref) {
+    if (
+      isOpen &&
+      navTriggered &&
+      minAnimationDoneRef.current &&
+      normalizeRoute(pathname) === normalizeRoute(targetHref)
+    ) {
       const t = setTimeout(() => {
         setIsOpen(false);
         setNavTriggered(false);
@@ -80,9 +87,10 @@ export function ReserveTransitionProvider({
   const triggerReserve = useCallback(
     (href = '/reservations') => {
       if (isOpen) return;
+      const onTargetRoute = normalizeRoute(pathname) === normalizeRoute(href);
 
       if (shouldReduceMotion) {
-        if (pathname !== href) {
+        if (!onTargetRoute) {
           router.push(href);
         } else {
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -100,7 +108,7 @@ export function ReserveTransitionProvider({
       // Start route transition in parallel with the chair & table animation
       navTimerRef.current = setTimeout(() => {
         setNavTriggered(true);
-        if (pathname !== href) {
+        if (!onTargetRoute) {
           router.push(href);
         } else {
           window.scrollTo({ top: 0, behavior: 'smooth' });

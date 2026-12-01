@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'motion/react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
@@ -26,21 +26,33 @@ const SUBJECT_OPTIONS = [
   'Feedback',
 ] as const;
 
+function SubjectQuerySync({
+  onSubjectParam,
+}: {
+  onSubjectParam: (subject: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const param = searchParams.get('subject')?.trim().slice(0, 100) ?? '';
+
+  useEffect(() => {
+    if (param) {
+      onSubjectParam(param);
+    }
+  }, [param, onSubjectParam]);
+
+  return null;
+}
+
 export function ContactForm({
-  initialSubject,
+  initialSubject = 'General Inquiry',
 }: {
   initialSubject?: string;
 }) {
-  const searchParams = useSearchParams();
-  const paramSubject = searchParams.get('subject')?.trim().slice(0, 100);
-  const resolvedInitialSubject =
-    paramSubject || initialSubject || 'General Inquiry';
-
   const shouldReduceMotion = useReducedMotion();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [subject, setSubject] = useState<string>(resolvedInitialSubject);
+  const [subject, setSubject] = useState<string>(initialSubject);
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -103,6 +115,9 @@ export function ContactForm({
 
   return (
     <div className="bg-[#0b0a09] text-[#f4efe6]">
+      <Suspense fallback={null}>
+        <SubjectQuerySync onSubjectParam={setSubject} />
+      </Suspense>
       {/* Dark Page Header with Framed Original Venue Facade Photo */}
       <section className="bg-[#0b0a09] border-b border-[#c89d54]/25">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-10 sm:py-14 lg:py-16">

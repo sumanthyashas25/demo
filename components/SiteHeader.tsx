@@ -28,11 +28,17 @@ export function SiteHeader() {
 
   const prefetchDestination = useCallback(
     (href: string) => {
-      if (pathname === href) return;
+      const cleanPath =
+        pathname.length > 1 && pathname.endsWith('/')
+          ? pathname.slice(0, -1)
+          : pathname;
+      const cleanHref =
+        href.length > 1 && href.endsWith('/') ? href.slice(0, -1) : href;
+      if (cleanPath === cleanHref) return;
       const now = Date.now();
-      const prev = lastPrefetchedAtRef.current[href] ?? 0;
+      const prev = lastPrefetchedAtRef.current[cleanHref] ?? 0;
       if (now - prev < 8000) return;
-      lastPrefetchedAtRef.current[href] = now;
+      lastPrefetchedAtRef.current[cleanHref] = now;
       router.prefetch(href);
     },
     [pathname, router]
