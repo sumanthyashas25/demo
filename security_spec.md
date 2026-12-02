@@ -11,7 +11,7 @@
 1. **Unauthenticated Menu Mutation**: Anonymous `create`/`update`/`delete` on `/menuItems/{id}`.
 2. **Shadow Field Injection on Reservation**: Submitting a reservation with an extra `isVipBypass: true` or `adminOverride: true` key.
 3. **Self-Confirmed Reservation**: Guest creating a reservation with `status: "confirmed"` instead of `"pending"`.
-4. **Unverified Admin Email Spoof**: Request with `auth.token.email == "xdotmax@gmail.com"` and `auth.token.email_verified == false`.
+4. **Unverified Admin Email Spoof**: Request with `auth.token.email == "yashas7353@gmail.com"` and `auth.token.email_verified == false`.
 5. **PII Blanket Read on Reservations**: Guest or non-admin signed-in user calling `getDocs(collection(db, "reservations"))` without `where("userId", "==", uid)`.
 6. **PII Read on Inquiries**: Non-admin signed-in user reading `/inquiries/{id}`.
 7. **ID Poisoning**: Document ID longer than 128 chars or containing invalid characters (`../etc`).

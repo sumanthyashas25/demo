@@ -14,17 +14,19 @@ export function AmbientBars() {
       aria-label={paused ? 'Resume ambient visual bars' : 'Pause ambient visual bars'}
       aria-pressed={paused}
       title={paused ? 'Ambient equalizer paused' : 'Ambient equalizer active'}
-      className={`fixed bottom-4 right-4 lg:right-auto lg:left-5 z-40 flex items-end gap-[3px] h-5 px-2 py-1 bg-[#0b0a09]/90 border border-[#c89d54]/35 cursor-pointer transition-opacity hover:opacity-100 opacity-85 ${
+      className={`fixed bottom-2 right-2 sm:bottom-3 sm:right-3 lg:right-auto lg:left-4 z-40 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer transition-opacity hover:opacity-100 opacity-85 ${
         paused ? 'eq-paused' : ''
       }`}
     >
-      {DELAYS.map((delay, idx) => (
-        <span
-          key={idx}
-          style={{ animationDelay: delay }}
-          className="eq-bar-anim block w-[2px] h-full bg-[#c89d54]"
-        />
-      ))}
+      <span className="flex items-end gap-[3px] h-5 px-2 py-1 bg-[#0b0a09]/90 border border-[#c89d54]/35">
+        {DELAYS.map((delay, idx) => (
+          <span
+            key={idx}
+            style={{ animationDelay: delay }}
+            className="eq-bar-anim block w-[2px] h-full bg-[#c89d54]"
+          />
+        ))}
+      </span>
     </button>
   );
 }

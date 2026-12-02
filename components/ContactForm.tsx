@@ -186,7 +186,7 @@ export function ContactForm({
                   <button
                     type="button"
                     onClick={() => setSubmitted(false)}
-                    className="px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#0b0a09] hover:text-[#f4efe6] transition-colors cursor-pointer"
+                    className="min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#0b0a09] hover:text-[#f4efe6] transition-colors cursor-pointer"
                   >
                     Send Another Inquiry
                   </button>
@@ -313,11 +313,11 @@ export function ContactForm({
                     />
                   </div>
 
-                  <MagneticWrap>
+                  <MagneticWrap className="w-full sm:w-auto">
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="min-h-[46px] px-8 py-3 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#0b0a09] hover:text-[#f4efe6] disabled:opacity-60 transition-colors cursor-pointer"
+                      className="w-full sm:w-auto min-h-[48px] px-8 py-3 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#0b0a09] hover:text-[#f4efe6] disabled:opacity-60 transition-colors cursor-pointer"
                     >
                       {submitting ? 'Sending...' : 'Send Message'}
                     </button>
@@ -337,13 +337,13 @@ export function ContactForm({
                     </div>
                     <a
                       href={VENUE.phoneHref}
-                      className="block text-base font-semibold text-[#dfb86c] hover:text-[#f4efe6] tabular-nums"
+                      className="inline-flex items-center min-h-[40px] text-base font-semibold text-[#dfb86c] hover:text-[#f4efe6] tabular-nums"
                     >
                       {VENUE.phone}
                     </a>
                     <a
                       href={VENUE.altPhoneHref}
-                      className="block text-xs text-[#d8cfc0] hover:text-[#f4efe6] tabular-nums"
+                      className="inline-flex items-center min-h-[36px] text-xs text-[#d8cfc0] hover:text-[#f4efe6] tabular-nums"
                     >
                       {VENUE.altPhone}
                     </a>
@@ -369,12 +369,12 @@ export function ContactForm({
                   <p className="text-sm text-[#f4efe6] leading-relaxed">
                     {VENUE.address}
                   </p>
-                  <div className="flex flex-wrap items-center gap-5 pt-2">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
                     <a
                       href={VENUE.mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#dfb86c] hover:text-[#f4efe6] transition-colors"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-semibold uppercase tracking-[0.12em] text-[#dfb86c] hover:text-[#f4efe6] transition-colors"
                     >
                       <span>Open in Google Maps</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -383,7 +383,7 @@ export function ContactForm({
                       href={VENUE.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#e4dbcc] hover:text-[#dfb86c] transition-colors"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-semibold uppercase tracking-[0.12em] text-[#e4dbcc] hover:text-[#dfb86c] transition-colors"
                     >
                       <Instagram className="h-3.5 w-3.5 text-[#c89d54]" />
                       <span>{VENUE.instagramHandle}</span>
@@ -411,7 +411,7 @@ export function ContactForm({
                   <iframe
                     title="Barrel House Bar & Kitchen location map on Bannerghatta Road"
                     src={VENUE.mapsEmbedUrl}
-                    className="w-full h-[280px] sm:h-[320px] border-0"
+                    className="w-full h-[240px] sm:h-[320px] border-0"
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
                   />

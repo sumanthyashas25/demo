@@ -255,10 +255,12 @@ export function BarrelLiquidLeaks({
           }}
           aria-label="Seal barrel leak"
           title="Tap to seal this leak"
-          className="absolute w-7 h-7 -ml-3.5 -mt-3.5 rounded-full pointer-events-auto z-40 flex items-center justify-center group/leak cursor-pointer focus-visible:outline-1 focus-visible:outline-[#dfb86c]"
+          className="absolute w-14 h-14 -ml-[28px] -mt-[28px] sm:w-12 sm:h-12 sm:-ml-[24px] sm:-mt-[24px] rounded-full pointer-events-auto z-40 flex items-center justify-center group/leak cursor-pointer focus-visible:outline-2 focus-visible:outline-[#dfb86c] touch-manipulation"
           style={{ left: `${leak.x}%`, top: `${leak.y}%` }}
         >
-          <span className="w-2.5 h-2.5 rounded-full border border-[#fff3be]/75 bg-transparent group-hover/leak:scale-125 group-hover/leak:border-[#fff8d6] transition-transform" />
+          {/* Pulsing beacon ring to highlight tap target on mobile */}
+          <span className="absolute w-7 h-7 sm:w-6 sm:h-6 rounded-full border border-[#f3d488]/70 animate-ping opacity-60 pointer-events-none" />
+          <span className="relative w-3.5 h-3.5 sm:w-2.5 sm:h-2.5 rounded-full border-2 border-[#fff3be] bg-[#dfb86c]/90 shadow-[0_0_10px_#dfb86c] group-hover/leak:scale-125 group-active/leak:scale-125 group-hover/leak:border-[#fff8d6] transition-transform" />
         </button>
       ))}
 

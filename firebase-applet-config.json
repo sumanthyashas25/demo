@@ -1,12 +1,12 @@
 {
-  "projectId": "primeval-shade-vg33w",
-  "appId": "1:1037938425584:web:7c2fc857a3881f49e04c35",
-  "apiKey": "AIzaSyCiflWRBVZGT22fYmxdQ7So7KgjYkpfKrI",
-  "authDomain": "primeval-shade-vg33w.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-11245aff-4bf0-46f9-953f-c453c6c54bd8",
-  "storageBucket": "primeval-shade-vg33w.firebasestorage.app",
-  "messagingSenderId": "1037938425584",
+  "projectId": "gen-lang-client-0461366135",
+  "appId": "1:316756215214:web:be5f5182eae3c0a673343f",
+  "apiKey": "AIzaSyDRb_WTsE2hl-g1Skg9KyUELb08X0tvdAA",
+  "authDomain": "gen-lang-client-0461366135.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-demo-2d99dca8-0714-4be6-9c3e-d94d8abae7b4",
+  "storageBucket": "gen-lang-client-0461366135.firebasestorage.app",
+  "messagingSenderId": "316756215214",
   "measurementId": "",
-  "oAuthClientId": "1037938425584-mu28apgul08lr7gdagfvrb7u6dkahuau.apps.googleusercontent.com",
+  "oAuthClientId": "316756215214-2g2pn873l2mlv5or9o76fkss5i7mhjg8.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 }

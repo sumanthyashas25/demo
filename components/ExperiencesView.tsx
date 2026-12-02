@@ -112,15 +112,15 @@ export function ExperiencesView() {
               <p className="text-sm sm:text-base font-normal text-[#e4dbcc] leading-relaxed max-w-xl">
                 Match-day screenings under our skylit mural courtyard, intimate anniversary dinners, and lively corporate mixers across three distinct seating zones.
               </p>
-              <div className="flex flex-wrap items-center gap-4 pt-1">
-                <MagneticWrap>
-                  <ReserveTableButton variant="gold">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 pt-1">
+                <MagneticWrap className="w-full sm:w-auto">
+                  <ReserveTableButton variant="gold" className="w-full sm:w-auto">
                     Reserve Table
                   </ReserveTableButton>
                 </MagneticWrap>
                 <Link
                   href="/contact?subject=Private%20Event%20Inquiry"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#dfb86c] hover:text-[#f4efe6] transition-colors py-2 whitespace-nowrap"
+                  className="inline-flex items-center justify-center sm:justify-start gap-1.5 min-h-[44px] px-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#dfb86c] hover:text-[#f4efe6] transition-colors py-2 whitespace-nowrap"
                 >
                   <span>Plan a Private Event</span>
                   <ArrowUpRight className="h-4 w-4" />
@@ -187,16 +187,16 @@ export function ExperiencesView() {
               <p className="text-sm sm:text-base font-normal text-[#29241e] leading-relaxed">
                 Bring your people. We&apos;ll bring the food, drinks, and atmosphere. Our mezzanine deck and courtyard tables accommodate everything from intimate family milestones to full corporate team outings.
               </p>
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <MagneticWrap>
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 pt-2">
+                <MagneticWrap className="w-full sm:w-auto">
                   <Link
                     href="/contact?subject=Private%20Event%20Inquiry"
-                    className="inline-flex items-center justify-center min-h-[44px] px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#0b0a09] text-[#f4efe6] hover:bg-[#c89d54] hover:text-[#0b0a09] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center w-full sm:w-auto min-h-[44px] px-7 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#0b0a09] text-[#f4efe6] hover:bg-[#c89d54] hover:text-[#0b0a09] transition-colors whitespace-nowrap"
                   >
                     Plan an Event
                   </Link>
                 </MagneticWrap>
-                <ReserveTableButton variant="outline">
+                <ReserveTableButton variant="outline" className="w-full sm:w-auto">
                   <span>Reserve Group Table</span>
                   <ArrowUpRight className="h-4 w-4" />
                 </ReserveTableButton>
@@ -205,11 +205,13 @@ export function ExperiencesView() {
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {CELEBRATION_TYPES.map((type, i) => (
-                <div
+                <Link
                   key={type}
-                  className="border border-[#0b0a09]/18 bg-[#ffffff]/70 hover:border-[#8c6a2b] transition-colors p-5 flex items-center justify-between gap-4"
+                  href={`/contact?subject=${encodeURIComponent(type)}`}
+                  aria-label={`Inquire about ${type}`}
+                  className="group border border-[#0b0a09]/18 bg-[#ffffff]/70 hover:border-[#8c6a2b] transition-colors p-5 min-h-[76px] flex items-center justify-between gap-4"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-xs font-medium uppercase tracking-[0.14em] text-[#8c6a2b] tabular-nums block mb-1">
                       0{i + 1}
                     </span>
@@ -217,14 +219,13 @@ export function ExperiencesView() {
                       {type}
                     </h3>
                   </div>
-                  <Link
-                    href={`/contact?subject=${encodeURIComponent(type)}`}
-                    aria-label={`Inquire about ${type}`}
-                    className="text-[#0b0a09] hover:text-[#8c6a2b] transition-colors p-2"
+                  <span
+                    aria-hidden="true"
+                    className="text-[#0b0a09] group-hover:text-[#8c6a2b] transition-colors p-2 shrink-0"
                   >
                     <ArrowUpRight className="h-4 w-4" />
-                  </Link>
-                </div>
+                  </span>
+                </Link>
               ))}
             </div>
           </div>
@@ -232,7 +233,7 @@ export function ExperiencesView() {
 
         {/* Gallery — Original Photos in Proper Matting Board & Gold Frame */}
         <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-14 sm:py-20">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 mb-8 sm:mb-10">
             <div className="space-y-3">
               <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#8c6a2b]">
                 Gallery
@@ -242,7 +243,7 @@ export function ExperiencesView() {
               </h2>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap gap-2 pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 touch-pan-x">
               {GALLERY_CATEGORIES.map((category) => (
                 <button
                   key={category}
@@ -251,7 +252,7 @@ export function ExperiencesView() {
                     setActiveCategory(category);
                     setLightboxIndex(null);
                   }}
-                  className={`px-3.5 py-2 min-h-[40px] text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3.5 py-2 min-h-[44px] text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     activeCategory === category
                       ? 'border-[#0b0a09] bg-[#0b0a09] text-[#f4efe6]'
                       : 'border-[#0b0a09]/25 bg-[#ffffff]/70 text-[#0b0a09] hover:border-[#0b0a09]'
@@ -337,22 +338,22 @@ export function ExperiencesView() {
           initial={shouldReduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 bg-[#0b0a09]/95 flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-50 bg-[#0b0a09]/95 flex items-center justify-center p-3 sm:p-8"
           onClick={() => setLightboxIndex(null)}
         >
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }}
-            className="relative max-w-5xl w-full border border-[#c89d54]/55 bg-[#141210] p-2 sm:p-3"
+            className="relative max-w-5xl w-full max-h-[92svh] overflow-y-auto border border-[#c89d54]/55 bg-[#141210] p-2 sm:p-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#c89d54]/25">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#dfb86c]">
+            <div className="flex items-center justify-between gap-3 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-[#c89d54]/25">
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.14em] text-[#dfb86c]">
                   {activePhoto.category}
                 </p>
-                <h3 className="text-lg font-semibold text-[#f4efe6]">
+                <h3 className="text-base sm:text-lg font-semibold text-[#f4efe6] truncate">
                   {activePhoto.title}
                 </h3>
               </div>
@@ -360,28 +361,28 @@ export function ExperiencesView() {
                 type="button"
                 aria-label="Close lightbox"
                 onClick={() => setLightboxIndex(null)}
-                className="p-2 text-[#f4efe6] hover:text-[#dfb86c] cursor-pointer"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0 text-[#f4efe6] hover:text-[#dfb86c] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="relative aspect-[16/10] w-full bg-[#0b0a09] border-x border-[#c89d54]/20">
+            <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full bg-[#0b0a09] border-x border-[#c89d54]/20">
               <Image
                 src={activePhoto.src}
                 alt={activePhoto.title}
                 fill
                 priority
                 quality={85}
-                sizes="90vw"
+                sizes="95vw"
                 referrerPolicy="no-referrer"
                 className="object-contain"
               />
             </div>
 
-            <div className="flex items-center justify-between gap-4 px-4 py-3 border-t border-[#c89d54]/25 text-xs text-[#e4dbcc]">
-              <p>{activePhoto.caption}</p>
-              <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-3 sm:px-4 py-3 border-t border-[#c89d54]/25 text-xs text-[#e4dbcc]">
+              <p className="leading-relaxed">{activePhoto.caption}</p>
+              <div className="flex items-center justify-end gap-2 shrink-0">
                 <button
                   type="button"
                   aria-label="Previous photo"
@@ -391,7 +392,7 @@ export function ExperiencesView() {
                         filteredGallery.length
                     )
                   }
-                  className="p-2 border border-[#c89d54]/30 hover:border-[#dfb86c] cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#c89d54]/30 hover:border-[#dfb86c] cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -401,7 +402,7 @@ export function ExperiencesView() {
                   onClick={() =>
                     setLightboxIndex((lightboxIndex + 1) % filteredGallery.length)
                   }
-                  className="p-2 border border-[#c89d54]/30 hover:border-[#dfb86c] cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#c89d54]/30 hover:border-[#dfb86c] cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>

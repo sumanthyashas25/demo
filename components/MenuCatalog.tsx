@@ -186,12 +186,12 @@ export function MenuCatalog() {
       {/* High-Contrast Filter Toolbar (scrolls naturally on mobile, sticky on tablet/PC) */}
       <section className="md:sticky md:top-[74px] z-30 border-b border-[#c89d54]/25 bg-[#141210]/98">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-4 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4">
             {/* Segmented Section Control */}
             <div
               role="tablist"
               aria-label="Menu sections"
-              className="inline-flex items-center p-1 bg-[#0b0a09] border border-[#c89d54]/30 self-start overflow-x-auto max-w-full"
+              className="grid grid-cols-3 sm:inline-flex items-center p-1 bg-[#0b0a09] border border-[#c89d54]/30 w-full sm:w-auto sm:self-start"
             >
               {(
                 [
@@ -206,7 +206,7 @@ export function MenuCatalog() {
                   aria-selected={section === tab.id}
                   type="button"
                   onClick={() => handleSectionChange(tab.id)}
-                  className={`px-3.5 sm:px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-2 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.08em] sm:tracking-[0.1em] whitespace-nowrap text-center transition-colors cursor-pointer ${
                     section === tab.id
                       ? 'bg-[#c89d54] text-[#0b0a09]'
                       : 'text-[#f4efe6] hover:text-[#dfb86c]'
@@ -218,8 +218,8 @@ export function MenuCatalog() {
             </div>
 
             {/* Search & Secondary Filters */}
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="relative flex-1 sm:w-64 min-w-[200px]">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <div className="relative w-full sm:w-64 sm:flex-1 min-w-0">
                 <Search className="h-4 w-4 text-[#c89d54] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
@@ -227,68 +227,70 @@ export function MenuCatalog() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search dishes or drinks..."
                   aria-label="Search dishes or drinks"
-                  className="w-full h-11 pl-9 pr-8 bg-[#0b0a09] border border-[#c89d54]/35 text-sm text-[#f4efe6] placeholder:text-[#d8cfc0]/65 focus:outline-none focus:border-[#dfb86c]"
+                  className="w-full h-11 pl-9 pr-11 bg-[#0b0a09] border border-[#c89d54]/35 text-sm text-[#f4efe6] placeholder:text-[#d8cfc0]/65 focus:outline-none focus:border-[#dfb86c]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     aria-label="Clear search"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#f4efe6] hover:text-[#dfb86c] cursor-pointer"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center text-[#f4efe6] hover:text-[#dfb86c] cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 )}
               </div>
 
-              {section !== 'bar' && (
-                <div className="inline-flex items-center p-1 bg-[#0b0a09] border border-[#c89d54]/30">
-                  {(
-                    [
-                      { id: 'all', label: 'All' },
-                      { id: 'veg', label: 'Veg' },
-                      { id: 'non-veg', label: 'Non-Veg' },
-                    ] as const
-                  ).map((d) => (
-                    <button
-                      key={d.id}
-                      type="button"
-                      onClick={() => setDietaryFilter(d.id)}
-                      className={`px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                        dietaryFilter === d.id
-                          ? 'bg-[#f4efe6] text-[#0b0a09]'
-                          : 'text-[#f4efe6] hover:text-[#dfb86c]'
-                      }`}
-                    >
-                      {d.label}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                {section !== 'bar' && (
+                  <div className="inline-flex items-center p-1 bg-[#0b0a09] border border-[#c89d54]/30">
+                    {(
+                      [
+                        { id: 'all', label: 'All' },
+                        { id: 'veg', label: 'Veg' },
+                        { id: 'non-veg', label: 'Non-Veg' },
+                      ] as const
+                    ).map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => setDietaryFilter(d.id)}
+                        className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                          dietaryFilter === d.id
+                            ? 'bg-[#f4efe6] text-[#0b0a09]'
+                            : 'text-[#f4efe6] hover:text-[#dfb86c]'
+                        }`}
+                      >
+                        {d.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
-              <button
-                type="button"
-                onClick={() => setFeaturedOnly((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 h-11 px-4 text-xs font-semibold uppercase tracking-[0.08em] border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  featuredOnly
-                    ? 'border-[#c89d54] bg-[#c89d54] text-[#0b0a09]'
-                    : 'border-[#c89d54]/35 bg-[#0b0a09] text-[#f4efe6] hover:border-[#dfb86c]'
-                }`}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span>House Picks</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setFeaturedOnly((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 min-h-[44px] h-11 px-4 text-xs font-semibold uppercase tracking-[0.08em] border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    featuredOnly
+                      ? 'border-[#c89d54] bg-[#c89d54] text-[#0b0a09]'
+                      : 'border-[#c89d54]/35 bg-[#0b0a09] text-[#f4efe6] hover:border-[#dfb86c]'
+                  }`}
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <span>House Picks</span>
+                </button>
+              </div>
             </div>
           </div>
 
           {/* Category Horizontal Rail */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar touch-pan-x">
             {loading ? (
               Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={idx}
                   aria-hidden="true"
-                  className="h-[34px] w-24 sm:w-28 shrink-0 border border-[#c89d54]/20 bh-skeleton"
+                  className="h-[44px] w-24 sm:w-28 shrink-0 border border-[#c89d54]/20 bh-skeleton"
                 />
               ))
             ) : (
@@ -297,7 +299,7 @@ export function MenuCatalog() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-2 text-xs whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-3.5 py-2 text-xs whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
                     selectedCategory === cat
                       ? 'border-[#c89d54] bg-[#f4efe6] text-[#0b0a09] font-semibold'
                       : 'border-[#c89d54]/28 bg-[#0b0a09] text-[#f4efe6] font-medium hover:border-[#c89d54]'
@@ -332,7 +334,7 @@ export function MenuCatalog() {
                 setFeaturedOnly(false);
                 setSearchQuery('');
               }}
-              className="px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] cursor-pointer"
+              className="min-h-[44px] px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] cursor-pointer"
             >
               Reset Filters
             </button>
@@ -355,11 +357,11 @@ export function MenuCatalog() {
                   {categoryItems.map((item) => (
                     <article
                       key={item.id}
-                      className={`border border-[#c89d54]/25 hover:border-[#c89d54]/55 transition-colors bg-[#141210] p-5 sm:p-6 flex items-start justify-between gap-4 sm:gap-6 ${
+                      className={`border border-[#c89d54]/25 hover:border-[#c89d54]/55 transition-colors bg-[#141210] p-4 sm:p-6 flex items-start justify-between gap-3.5 sm:gap-6 ${
                         !item.available ? 'opacity-60' : ''
                       }`}
                     >
-                      <div className="space-y-2 min-w-0">
+                      <div className="space-y-2 flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
                           <span className="text-[#f4efe6]">
                             {item.dietary === 'veg'
@@ -440,8 +442,8 @@ export function MenuCatalog() {
           <p className="text-xs sm:text-sm font-normal text-[#e4dbcc] max-w-xl leading-relaxed">
             Menu items, seasonal pours, and prices are updated directly by the Barrel House floor team and are subject to daily availability and applicable taxes.
           </p>
-          <MagneticWrap>
-            <ReserveTableButton variant="gold">
+          <MagneticWrap className="w-full sm:w-auto">
+            <ReserveTableButton variant="gold" className="w-full sm:w-auto">
               Reserve Your Table
             </ReserveTableButton>
           </MagneticWrap>

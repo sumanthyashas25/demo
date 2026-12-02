@@ -305,7 +305,7 @@ export function ReserveTransitionProvider({
             <button
               type="button"
               onClick={handleSkip}
-              className="mt-6 text-[11px] font-medium uppercase tracking-[0.16em] text-[#d8cfc0]/65 hover:text-[#dfb86c] transition-colors cursor-pointer"
+              className="mt-4 min-h-[44px] px-5 inline-flex items-center justify-center text-[11px] font-medium uppercase tracking-[0.16em] text-[#d8cfc0]/75 hover:text-[#dfb86c] transition-colors cursor-pointer"
             >
               Skip
             </button>
@@ -342,7 +342,7 @@ export function ReserveTableButton({
 
   const variantClasses: Record<ReserveButtonVariant, string> = {
     header:
-      'inline-flex items-center justify-center gap-2 min-h-[40px] px-4 sm:px-6 py-2 rounded-full bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] text-[11px] sm:text-xs font-bold uppercase tracking-[0.1em] whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4efe6]',
+      'inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 sm:px-6 py-2 rounded-full bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] text-[11px] sm:text-xs font-bold uppercase tracking-[0.08em] sm:tracking-[0.1em] whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4efe6]',
     gold:
       'inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-2.5 rounded-full bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] text-xs font-bold uppercase tracking-[0.12em] transition-colors whitespace-nowrap',
     dark:

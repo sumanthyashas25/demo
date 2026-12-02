@@ -187,8 +187,8 @@ function downsampleAndBakeMask(
 ): HTMLCanvasElement {
   const srcW = source instanceof HTMLImageElement ? source.naturalWidth || 600 : source.width;
   const srcH = source instanceof HTMLImageElement ? source.naturalHeight || 400 : source.height;
-  const scaleW = Math.max(1, Math.min(3, Math.floor(srcW / Math.max(1, cols)) || 1));
-  const scaleH = Math.max(1, Math.min(3, Math.floor(srcH / Math.max(1, rows)) || 1));
+  const scaleW = Math.max(1, Math.min(6, Math.floor(srcW / Math.max(1, cols)) || 1));
+  const scaleH = Math.max(1, Math.min(6, Math.floor(srcH / Math.max(1, rows)) || 1));
   const targetW = Math.max(1, cols * scaleW);
   const targetH = Math.max(1, rows * scaleH);
 
@@ -341,11 +341,15 @@ const FRAGMENT_SHADER = `
       lc.x = 1.0 - lc.x;
     }
 
-    vec2 ci = floor(lc * u_grid);
-    vec2 cc = (ci + 0.5) / u_grid;
+    // Determine the column index and column center in X
+    float colIdx = floor(lc.x * u_grid.x);
+    float colCenterX = (colIdx + 0.5) / u_grid.x;
 
-    vec4 center = texture2D(u_tex, cc);
-    if (center.a < 0.05) {
+    // Sample along the vertical column center in X, continuous in Y for silky smooth vertical staves
+    vec2 samplePos = vec2(colCenterX, lc.y);
+    vec4 center = texture2D(u_tex, samplePos);
+
+    if (center.a < 0.04) {
       gl_FragColor = vec4(u_bg, u_bgOpacity);
       return;
     }
@@ -365,18 +369,23 @@ const FRAGMENT_SHADER = `
     float tone = u_invert > 0.5 ? br : (1.0 - br);
     float wave = 0.0;
     if (u_shimmerAmp > 0.0) {
-      wave = sin(cc.y * 9.0 + cc.x * 4.5 - u_shimmerPhase) * u_shimmerAmp;
+      wave = sin(lc.y * 9.0 + colCenterX * 4.5 - u_shimmerPhase) * u_shimmerAmp;
     }
-    float lw = clamp(tone * (u_maxW - u_minW) + u_minW + wave, 0.0, 1.04);
+    float lw = clamp(tone * (u_maxW - u_minW) + u_minW + wave, 0.0, 1.0);
 
+    // Physical pixel size in normalized cell space (1 physical screen pixel = u_grid.x / u_res.x)
     float pxInCell = u_grid.x / max(u_res.x, 1.0);
+    float halfW = lw * 0.5;
     float dist = abs(cellLocalX - 0.5);
-    float effLw = max(lw, pxInCell * 0.78);
-    float halfW = effLw * 0.5;
-    float aa = min(0.2, pxInCell * 0.52);
+
+    // Anti-alias transition width: exactly 0.5 - 1.0 screen pixel for clean, crisp edges on all screens
+    float aa = max(0.004, pxInCell * 0.45);
     float shapeCov = 1.0 - smoothstep(max(0.0, halfW - aa), halfW + aa, dist);
-    float subpxAtten = lw <= 0.002 ? 0.0 : clamp(lw / max(pxInCell * 0.78, 0.0001), 0.55, 1.0);
-    float cov = shapeCov * subpxAtten;
+
+    // Subpixel coverage attenuation: if a line is physically narrower than 1 display pixel,
+    // fade its opacity instead of artificially clamping its width into a thick bar
+    float subpxAtten = clamp(lw / max(pxInCell * 0.75, 0.0001), 0.0, 1.0);
+    float cov = shapeCov * (lw < pxInCell * 0.75 ? subpxAtten : 1.0);
 
     if (u_bgOpacity < 0.01) {
       gl_FragColor = vec4(u_fill, u_fillOpacity * cov);
@@ -435,7 +444,7 @@ export function SlatCanvas({
       });
       if (!gl || gl.isContextLost()) return;
 
-      const dpr = typeof window !== 'undefined' ? Math.min(2, window.devicePixelRatio || 1) : 1;
+      const dpr = typeof window !== 'undefined' ? Math.min(3, Math.max(1, window.devicePixelRatio || 1)) : 1;
       const initW = Math.max(1, Math.round((canvas.clientWidth || 300) * dpr));
       const initH = Math.max(1, Math.round((canvas.clientHeight || 150) * dpr));
       canvas.width = initW;
@@ -479,8 +488,8 @@ export function SlatCanvas({
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
       const uGrid = gl.getUniformLocation(prog, 'u_grid');
       const uBP = gl.getUniformLocation(prog, 'u_blackPoint');
@@ -590,7 +599,7 @@ export function SlatCanvas({
       };
 
       const resizeObserver = new ResizeObserver((entries) => {
-        const curDpr = typeof window !== 'undefined' ? Math.min(2, window.devicePixelRatio || 1) : 1;
+        const curDpr = typeof window !== 'undefined' ? Math.min(3, Math.max(1, window.devicePixelRatio || 1)) : 1;
         for (const entry of entries) {
           const w = Math.max(1, Math.round(entry.contentRect.width * curDpr));
           const h = Math.max(1, Math.round(entry.contentRect.height * curDpr));

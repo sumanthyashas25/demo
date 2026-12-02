@@ -30,6 +30,9 @@ import { DEFAULT_MENU_ITEMS, MenuItemRecord } from '@/lib/menu-defaults';
 interface FirebaseContextValue {
   user: User | null;
   authReady: boolean;
+  authPending: boolean;
+  authError: string | null;
+  clearAuthError: () => void;
   isAdmin: boolean;
   isPrimaryAdmin: boolean;
   signInWithGoogle: () => Promise<void>;
@@ -43,6 +46,9 @@ interface FirebaseContextValue {
 const FirebaseContext = createContext<FirebaseContextValue>({
   user: null,
   authReady: false,
+  authPending: false,
+  authError: null,
+  clearAuthError: () => {},
   isAdmin: false,
   isPrimaryAdmin: false,
   signInWithGoogle: async () => {},
@@ -53,9 +59,45 @@ const FirebaseContext = createContext<FirebaseContextValue>({
   menuLoading: true,
 });
 
+function formatAuthError(error: unknown): string | null {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code ?? '')
+      : '';
+
+  if (
+    code === 'auth/popup-closed-by-user' ||
+    code === 'auth/cancelled-popup-request'
+  ) {
+    return null;
+  }
+
+  if (code === 'auth/popup-blocked') {
+    return 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+  }
+
+  if (code === 'auth/unauthorized-domain') {
+    const host =
+      typeof window !== 'undefined' && window.location.hostname
+        ? window.location.hostname
+        : 'this domain';
+    return `Google Sign-In is blocked because "${host}" is not listed under Firebase Authentication Authorized Domains for this project.`;
+  }
+
+  if (code === 'auth/network-request-failed') {
+    return 'Network error while contacting Google Sign-In. Please check your connection and try again.';
+  }
+
+  return error instanceof Error
+    ? error.message
+    : 'Could not complete Google Sign-In right now. Please try again.';
+}
+
 export function FirebaseProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [authPending, setAuthPending] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isPrimaryAdmin, setIsPrimaryAdmin] = useState(false);
   const [menuItems, setMenuItems] = useState<MenuItemRecord[]>(DEFAULT_MENU_ITEMS);
@@ -73,6 +115,9 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
 
     const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
+      if (currentUser) {
+        setAuthError(null);
+      }
       if (!currentUser || !currentUser.email || !currentUser.emailVerified) {
         setIsAdmin(false);
         setIsPrimaryAdmin(false);
@@ -158,15 +203,31 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  const runGoogleSignIn = async (provider: typeof googleProvider) => {
+    setAuthError(null);
+    setAuthPending(true);
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      const message = formatAuthError(error);
+      if (message) {
+        setAuthError(message);
+      }
+    } finally {
+      setAuthPending(false);
+    }
+  };
+
   const signInWithGoogle = async () => {
-    await signInWithPopup(auth, googleProvider);
+    await runGoogleSignIn(googleProvider);
   };
 
   const signInStaffWithGoogle = async () => {
-    await signInWithPopup(auth, staffGoogleProvider);
+    await runGoogleSignIn(staffGoogleProvider);
   };
 
   const signOut = async () => {
+    setAuthError(null);
     await firebaseSignOut(auth);
   };
 
@@ -175,6 +236,9 @@ export function FirebaseProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         authReady,
+        authPending,
+        authError,
+        clearAuthError: () => setAuthError(null),
         isAdmin,
         isPrimaryAdmin,
         signInWithGoogle,

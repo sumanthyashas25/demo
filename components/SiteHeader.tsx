@@ -51,11 +51,20 @@ export function SiteHeader() {
     router.prefetch('/reservations');
   }, [router]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenOnPath(null);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [mobileOpen]);
+
   return (
     <header className="sticky top-0 z-40 border-b border-[#c89d54]/25 bg-[#0b0a09]/96 backdrop-blur-sm">
       <div className="mx-auto flex h-16 md:h-[74px] max-w-[1440px] items-center justify-between gap-3 sm:gap-6 lg:gap-8 px-4 sm:px-6 lg:px-10">
         {/* Zone 1: Menu Trigger (Mobile/Tablet) + Transparent White Barrel House Logo */}
-        <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <button
             type="button"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -89,9 +98,9 @@ export function SiteHeader() {
               height={424}
               priority
               quality={95}
-              sizes="(max-width: 640px) 160px, 240px"
+              sizes="(max-width: 640px) 150px, 240px"
               referrerPolicy="no-referrer"
-              className="h-11 sm:h-12 md:h-[54px] w-auto object-contain select-none"
+              className="h-10 sm:h-12 md:h-[54px] w-auto object-contain select-none"
             />
           </Link>
         </div>
@@ -200,15 +209,15 @@ export function SiteHeader() {
               </ReserveTableButton>
             </div>
 
-            <div className="pt-3 border-t border-[#c89d54]/15 space-y-3 text-xs font-medium text-[#d8cfc0]">
+            <div className="pt-3 border-t border-[#c89d54]/15 space-y-2 text-xs font-medium text-[#d8cfc0]">
               <a
                 href={VENUE.phoneHref}
-                className="flex items-center gap-2.5 min-h-[40px] text-[#f4efe6] font-medium"
+                className="flex items-center gap-2.5 min-h-[44px] text-[#f4efe6] font-medium"
               >
                 <Phone className="h-4 w-4 text-[#c89d54]" />
                 <span className="tabular-nums">{VENUE.phone}</span>
               </a>
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2.5 py-1">
                 <MapPin className="h-4 w-4 text-[#c89d54] shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{VENUE.shortAddress}</span>
               </div>

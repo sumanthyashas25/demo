@@ -31,7 +31,7 @@ service cloud.firestore {
     }
 
     function isPrimaryAdmin() {
-      return isVerifiedUser() && request.auth.token.email is string && request.auth.token.email.lower() == 'xdotmax@gmail.com';
+      return isVerifiedUser() && request.auth.token.email is string && request.auth.token.email.lower() == 'yashas7353@gmail.com';
     }
 
     function isAdmin() {
@@ -195,7 +195,7 @@ service cloud.firestore {
         incoming().email.lower() == adminId &&
         incoming().createdAt == request.time;
       allow update: if false;
-      allow delete: if isValidEmailKey(adminId) && isPrimaryAdmin() && adminId != 'xdotmax@gmail.com';
+      allow delete: if isValidEmailKey(adminId) && isPrimaryAdmin() && adminId != 'yashas7353@gmail.com';
     }
   }
 }

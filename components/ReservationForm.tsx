@@ -85,7 +85,7 @@ function generateBookingRef() {
 
 export function ReservationForm() {
   const shouldReduceMotion = useReducedMotion();
-  const { user, signInWithGoogle } = useFirebase();
+  const { user, authPending, authError, signInWithGoogle } = useFirebase();
   const [guestNameOverride, setGuestNameOverride] = useState<string | null>(null);
   const [phone, setPhone] = useState('');
   const [emailOverride, setEmailOverride] = useState<string | null>(null);
@@ -323,17 +323,17 @@ export function ReservationForm() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-col sm:flex-row flex-wrap gap-3">
                     <button
                       type="button"
                       onClick={() => setConfirmed(null)}
-                      className="px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#0b0a09] hover:text-[#f4efe6] transition-colors cursor-pointer"
+                      className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#0b0a09] hover:text-[#f4efe6] transition-colors cursor-pointer"
                     >
                       Book Another Table
                     </button>
                     <a
                       href={VENUE.phoneHref}
-                      className="px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] border border-[#0b0a09]/30 text-[#0b0a09] hover:border-[#0b0a09] transition-colors"
+                      className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] border border-[#0b0a09]/30 text-[#0b0a09] hover:border-[#0b0a09] transition-colors"
                     >
                       Call {VENUE.phone}
                     </a>
@@ -398,7 +398,7 @@ export function ReservationForm() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                    <div className="space-y-2">
+                    <div className="space-y-2 min-w-0">
                       <label
                         htmlFor="res-date"
                         className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#0b0a09]"
@@ -413,7 +413,7 @@ export function ReservationForm() {
                         min={getTodayDateString()}
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
-                        className="w-full h-11 px-3.5 bg-[#f4efe6]/70 border border-[#0b0a09]/25 text-sm text-[#0b0a09] focus:outline-none focus:border-[#0b0a09] tabular-nums"
+                        className="w-full min-w-0 max-w-full h-11 px-3.5 bg-[#f4efe6]/70 border border-[#0b0a09]/25 text-sm text-[#0b0a09] focus:outline-none focus:border-[#0b0a09] tabular-nums appearance-none"
                       />
                     </div>
 
@@ -536,11 +536,11 @@ export function ReservationForm() {
                     />
                   </div>
 
-                  <MagneticWrap>
+                  <MagneticWrap className="w-full sm:w-auto">
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="min-h-[46px] px-8 py-3 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#0b0a09] hover:text-[#f4efe6] disabled:opacity-60 transition-colors cursor-pointer"
+                      className="w-full sm:w-auto min-h-[48px] px-8 py-3 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#0b0a09] hover:text-[#f4efe6] disabled:opacity-60 transition-colors cursor-pointer"
                     >
                       {submitting ? 'Submitting Request...' : 'Confirm Table Request'}
                     </button>
@@ -609,13 +609,23 @@ export function ReservationForm() {
                   {!user && (
                     <button
                       type="button"
+                      disabled={authPending}
                       onClick={() => void signInWithGoogle()}
-                      className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-[0.1em] bg-[#0b0a09] text-[#f4efe6] hover:bg-[#c89d54] hover:text-[#0b0a09] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      className="min-h-[44px] px-4 py-2 rounded-full text-xs font-bold uppercase tracking-[0.1em] bg-[#0b0a09] text-[#f4efe6] hover:bg-[#c89d54] hover:text-[#0b0a09] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      Sign In
+                      {authPending ? 'Signing In...' : 'Sign In'}
                     </button>
                   )}
                 </div>
+
+                {authError && !user && (
+                  <div
+                    role="alert"
+                    className="border border-rose-700/40 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900 leading-relaxed"
+                  >
+                    {authError}
+                  </div>
+                )}
 
                 {!user ? (
                   <p className="text-xs font-normal text-[#29241e] leading-relaxed">
@@ -630,21 +640,21 @@ export function ReservationForm() {
                     {visibleBookings.slice(0, 5).map((b) => (
                       <div
                         key={b.id}
-                        className="py-3 flex items-center justify-between gap-4 text-xs"
+                        className="py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-4 text-xs"
                       >
-                        <div className="space-y-0.5">
+                        <div className="space-y-0.5 min-w-0 flex-1">
                           <p className="font-semibold text-[#0b0a09] tabular-nums">
                             {b.bookingRef} · {b.date} at {b.timeSlot}
                           </p>
                           <p className="text-[#29241e] flex items-center gap-2">
-                            <Users className="h-3 w-3" />
+                            <Users className="h-3 w-3 shrink-0" />
                             <span>
                               {b.partySize} guests · {b.seatingArea}
                             </span>
                           </p>
                         </div>
                         <span
-                          className={`text-xs font-semibold uppercase tracking-[0.08em] ${
+                          className={`text-xs font-semibold uppercase tracking-[0.08em] shrink-0 ${
                             b.status === 'confirmed'
                               ? 'text-emerald-800'
                               : b.status === 'cancelled'

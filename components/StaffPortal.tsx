@@ -89,6 +89,8 @@ export function StaffPortal() {
   const {
     user,
     authReady,
+    authPending,
+    authError,
     isAdmin,
     isPrimaryAdmin,
     signInStaffWithGoogle,
@@ -551,12 +553,23 @@ export function StaffPortal() {
               Default staff sign-in: <span className="font-semibold text-[#f4efe6]">{PRIMARY_ADMIN_EMAIL}</span>
             </p>
           </div>
+          {authError && (
+            <div
+              role="alert"
+              className="border border-rose-400/45 bg-rose-950/40 px-4 py-3 text-xs text-rose-200 leading-relaxed"
+            >
+              {authError}
+            </div>
+          )}
           <button
             type="button"
+            disabled={authPending}
             onClick={() => void signInStaffWithGoogle()}
-            className="w-full min-h-[46px] px-6 py-3 rounded-full text-xs font-bold uppercase tracking-[0.14em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] transition-colors cursor-pointer"
+            className="w-full min-h-[46px] px-6 py-3 rounded-full text-xs font-bold uppercase tracking-[0.14em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] disabled:opacity-60 transition-colors cursor-pointer"
           >
-            Sign In as {PRIMARY_ADMIN_EMAIL}
+            {authPending
+              ? 'Opening Google Sign-In...'
+              : `Sign In as ${PRIMARY_ADMIN_EMAIL}`}
           </button>
         </div>
       </div>
@@ -582,7 +595,7 @@ export function StaffPortal() {
           <button
             type="button"
             onClick={() => void signOut()}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.14em] border border-[#c89d54]/45 text-[#f4efe6] hover:border-[#f4efe6] cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.14em] border border-[#c89d54]/45 text-[#f4efe6] hover:border-[#f4efe6] cursor-pointer"
           >
             <LogOut className="h-4 w-4" />
             <span>Switch Account</span>
@@ -613,7 +626,7 @@ export function StaffPortal() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Add Dish / Drink</span>
@@ -621,7 +634,7 @@ export function StaffPortal() {
             <button
               type="button"
               onClick={() => void signOut()}
-              className="inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full text-xs font-bold uppercase tracking-[0.12em] border border-[#c89d54]/35 text-[#f4efe6] hover:border-[#f4efe6] cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-full text-xs font-bold uppercase tracking-[0.12em] border border-[#c89d54]/35 text-[#f4efe6] hover:border-[#f4efe6] cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
               <span>Sign Out</span>
@@ -630,7 +643,7 @@ export function StaffPortal() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 flex items-center gap-2 overflow-x-auto border-t border-[#f4efe6]/10">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar touch-pan-x border-t border-[#f4efe6]/10">
           {(
             [
               { id: 'menu', label: `Menu Items (${menuItems.length})` },
@@ -645,7 +658,7 @@ export function StaffPortal() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer tabular-nums ${
+              className={`min-h-[48px] px-3.5 sm:px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer tabular-nums ${
                 activeTab === tab.id
                   ? 'border-[#c89d54] text-[#dfb86c]'
                   : 'border-transparent text-[#d8cfc0] hover:text-[#f4efe6]'
@@ -699,8 +712,8 @@ export function StaffPortal() {
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="inline-flex p-1 bg-[#141210] border border-[#c89d54]/25 self-start">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+              <div className="grid grid-cols-3 sm:inline-flex p-1 bg-[#141210] border border-[#c89d54]/25 w-full sm:w-auto sm:self-start">
                 {(
                   [
                     { id: 'all', label: 'All' },
@@ -712,7 +725,7 @@ export function StaffPortal() {
                     key={s.id}
                     type="button"
                     onClick={() => setMenuSectionFilter(s.id)}
-                    className={`px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
+                    className={`min-h-[38px] px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap text-center cursor-pointer ${
                       menuSectionFilter === s.id
                         ? 'bg-[#c89d54] text-[#0b0a09]'
                         : 'text-[#d8cfc0] hover:text-[#f4efe6]'
@@ -724,13 +737,13 @@ export function StaffPortal() {
               </div>
 
               <div className="relative w-full sm:w-72">
-                <Search className="h-4 w-4 text-[#c89d54] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-[#c89d54] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={menuSearch}
                   onChange={(e) => setMenuSearch(e.target.value)}
                   placeholder="Filter menu items..."
-                  className="w-full h-10 pl-9 pr-3 bg-[#141210] border border-[#c89d54]/25 text-sm text-[#f4efe6] placeholder:text-[#d8cfc0]/60 focus:outline-none focus:border-[#c89d54]"
+                  className="w-full h-11 pl-9 pr-3 bg-[#141210] border border-[#c89d54]/25 text-sm text-[#f4efe6] placeholder:text-[#d8cfc0]/60 focus:outline-none focus:border-[#c89d54]"
                 />
               </div>
             </div>
@@ -759,15 +772,15 @@ export function StaffPortal() {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                    <span className="text-lg sm:text-xl font-semibold text-[#dfb86c] tabular-nums mr-2">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <span className="text-lg sm:text-xl font-semibold text-[#dfb86c] tabular-nums mr-1.5">
                       ₹{item.price}
                     </span>
 
                     <button
                       type="button"
                       onClick={() => void handleQuickToggle(item, 'available')}
-                      className={`px-3 py-1.5 text-xs font-medium border cursor-pointer transition-colors ${
+                      className={`min-h-[40px] px-3 py-1.5 text-xs font-medium border cursor-pointer transition-colors ${
                         item.available
                           ? 'border-emerald-500/45 text-emerald-300 bg-emerald-950/30'
                           : 'border-rose-400/45 text-rose-300 bg-rose-950/30'
@@ -779,7 +792,7 @@ export function StaffPortal() {
                     <button
                       type="button"
                       onClick={() => void handleQuickToggle(item, 'featured')}
-                      className={`px-3 py-1.5 text-xs font-medium border cursor-pointer transition-colors ${
+                      className={`min-h-[40px] px-3 py-1.5 text-xs font-medium border cursor-pointer transition-colors ${
                         item.featured
                           ? 'border-[#c89d54] text-[#dfb86c] bg-[#c89d54]/15'
                           : 'border-[#f4efe6]/20 text-[#d8cfc0] hover:text-[#f4efe6]'
@@ -792,25 +805,25 @@ export function StaffPortal() {
                       type="button"
                       aria-label={`Edit ${item.name}`}
                       onClick={() => openEditModal(item)}
-                      className="p-2 border border-[#f4efe6]/20 text-[#f4efe6] hover:border-[#c89d54] hover:text-[#dfb86c] cursor-pointer"
+                      className="min-h-[40px] min-w-[40px] flex items-center justify-center p-2 border border-[#f4efe6]/20 text-[#f4efe6] hover:border-[#c89d54] hover:text-[#dfb86c] cursor-pointer"
                     >
                       <Edit3 className="h-4 w-4" />
                     </button>
 
                     {isSyncedFromDb && (
                       confirmDeleteId === item.id ? (
-                        <div className="inline-flex items-center gap-1">
+                        <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => void handleDeleteMenuItem(item.id, item.name)}
-                            className="px-2.5 py-1.5 text-xs bg-rose-600 text-white cursor-pointer"
+                            className="min-h-[40px] px-3 py-1.5 text-xs bg-rose-600 text-white cursor-pointer"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1.5 text-xs border border-[#f4efe6]/25 text-[#f4efe6] cursor-pointer"
+                            className="min-h-[40px] px-3 py-1.5 text-xs border border-[#f4efe6]/25 text-[#f4efe6] cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -820,7 +833,7 @@ export function StaffPortal() {
                           type="button"
                           aria-label={`Delete ${item.name}`}
                           onClick={() => setConfirmDeleteId(item.id)}
-                          className="p-2 border border-[#f4efe6]/20 text-[#d8cfc0] hover:border-rose-400 hover:text-rose-300 cursor-pointer"
+                          className="min-h-[40px] min-w-[40px] flex items-center justify-center p-2 border border-[#f4efe6]/20 text-[#d8cfc0] hover:border-rose-400 hover:text-rose-300 cursor-pointer"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -842,7 +855,7 @@ export function StaffPortal() {
                   key={st}
                   type="button"
                   onClick={() => setResFilter(st)}
-                  className={`px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] border cursor-pointer ${
+                  className={`min-h-[40px] px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] border cursor-pointer ${
                     resFilter === st
                       ? 'border-[#c89d54] bg-[#c89d54] text-[#0b0a09]'
                       : 'border-[#f4efe6]/20 bg-[#141210] text-[#e4dbcc] hover:border-[#c89d54]'
@@ -862,9 +875,9 @@ export function StaffPortal() {
                 {filteredReservations.map((res) => (
                   <div
                     key={res.id}
-                    className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+                    className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5"
                   >
-                    <div className="space-y-1.5">
+                    <div className="space-y-1.5 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#d8cfc0] tabular-nums">
                         <span className="text-[#dfb86c]">
                           {res.bookingRef}
@@ -883,14 +896,14 @@ export function StaffPortal() {
                         {res.guestName}
                       </h3>
 
-                      <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#e4dbcc]">
+                      <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#e4dbcc] min-w-0">
                         <a
                           href={`tel:${res.phone}`}
                           className="text-[#dfb86c] hover:underline tabular-nums"
                         >
                           {res.phone}
                         </a>
-                        {res.email && <span>{res.email}</span>}
+                        {res.email && <span className="break-all sm:break-words">{res.email}</span>}
                         {res.occasion && <span>· {res.occasion}</span>}
                       </div>
 
@@ -902,7 +915,7 @@ export function StaffPortal() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      <span className="text-xs font-medium uppercase tracking-[0.12em] mr-2 text-[#dfb86c]">
+                      <span className="text-xs font-medium uppercase tracking-[0.12em] mr-1.5 text-[#dfb86c]">
                         {res.status}
                       </span>
                       {(['confirmed', 'seated', 'cancelled'] as const).map(
@@ -917,7 +930,7 @@ export function StaffPortal() {
                                 nextStatus
                               )
                             }
-                            className="px-3 py-1.5 text-xs uppercase tracking-wider border border-[#f4efe6]/25 text-[#f4efe6] hover:border-[#c89d54] disabled:opacity-35 cursor-pointer"
+                            className="min-h-[40px] px-3.5 py-1.5 text-xs uppercase tracking-wider border border-[#f4efe6]/25 text-[#f4efe6] hover:border-[#c89d54] disabled:opacity-35 cursor-pointer"
                           >
                             {nextStatus === 'confirmed'
                               ? 'Confirm'
@@ -947,9 +960,9 @@ export function StaffPortal() {
                 {inquiries.map((inq) => (
                   <div
                     key={inq.id}
-                    className="p-5 flex flex-col lg:flex-row lg:items-start justify-between gap-5"
+                    className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-start justify-between gap-4 sm:gap-5"
                   >
-                    <div className="space-y-2 max-w-2xl">
+                    <div className="space-y-2 max-w-2xl min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#dfb86c]">
                         <span className="uppercase tracking-[0.12em]">
                           {inq.status}
@@ -960,7 +973,7 @@ export function StaffPortal() {
                       <h3 className="text-xl font-semibold text-[#f4efe6]">
                         {inq.name}
                       </h3>
-                      <p className="text-xs font-medium text-[#d8cfc0] tabular-nums">
+                      <p className="text-xs font-medium text-[#d8cfc0] tabular-nums break-words">
                         {inq.email} · {inq.phone}
                       </p>
                       <p className="text-sm font-normal text-[#e4dbcc] leading-relaxed pt-1">
@@ -977,7 +990,7 @@ export function StaffPortal() {
                           onClick={() =>
                             void handleUpdateInquiryStatus(inq.id, st)
                           }
-                          className="px-3 py-1.5 text-xs font-medium uppercase tracking-wider border border-[#f4efe6]/25 text-[#f4efe6] hover:border-[#c89d54] disabled:opacity-35 cursor-pointer"
+                          className="min-h-[40px] px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider border border-[#f4efe6]/25 text-[#f4efe6] hover:border-[#c89d54] disabled:opacity-35 cursor-pointer"
                         >
                           {st}
                         </button>
@@ -1052,14 +1065,14 @@ export function StaffPortal() {
             </form>
 
             <div className="lg:col-span-7 border border-[#c89d54]/25 bg-[#141210] divide-y divide-[#f4efe6]/10">
-              <div className="p-4 sm:px-6 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-[#f4efe6]">
+              <div className="p-4 sm:px-6 flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#f4efe6] break-all sm:break-words">
                     {user.email}
                   </p>
                   <p className="text-xs text-[#dfb86c]">Primary Owner</p>
                 </div>
-                <Check className="h-4 w-4 text-[#c89d54]" />
+                <Check className="h-4 w-4 text-[#c89d54] shrink-0" />
               </div>
 
               {staffTeam.map((member) => (
@@ -1067,18 +1080,18 @@ export function StaffPortal() {
                   key={member.id}
                   className="p-4 sm:px-6 flex items-center justify-between gap-4"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-[#f4efe6]">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[#f4efe6] break-all sm:break-words">
                       {member.email}
                     </p>
-                    <p className="text-xs text-[#d8cfc0] capitalize">
+                    <p className="text-xs text-[#d8cfc0] capitalize break-words">
                       {member.role} · Added by {member.addedBy}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => void handleRemoveStaff(member.id)}
-                    className="px-3 py-1.5 text-xs border border-rose-400/40 text-rose-300 hover:bg-rose-950/30 cursor-pointer"
+                    className="min-h-[40px] px-3.5 py-1.5 text-xs border border-rose-400/40 text-rose-300 hover:bg-rose-950/30 shrink-0 cursor-pointer"
                   >
                     Revoke
                   </button>
@@ -1095,22 +1108,22 @@ export function StaffPortal() {
           role="dialog"
           aria-modal="true"
           aria-label={editingItemId ? 'Edit menu item' : 'Add menu item'}
-          className="fixed inset-0 z-50 bg-[#0b0a09]/92 flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#0b0a09]/92 flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto"
           onClick={() => setEditorOpen(false)}
         >
           <div
-            className="max-w-xl w-full border border-[#c89d54]/35 bg-[#141210] p-6 sm:p-8 space-y-5 my-auto"
+            className="max-w-xl w-full max-h-[92svh] overflow-y-auto border border-[#c89d54]/35 bg-[#141210] p-5 sm:p-8 space-y-5 my-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[#f4efe6]/12 pb-3">
-              <h2 className="text-2xl font-bold tracking-tight text-[#f4efe6]">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#f4efe6]">
                 {editingItemId ? 'Edit Menu Item' : 'Add New Menu Item'}
               </h2>
               <button
                 type="button"
                 aria-label="Close editor"
                 onClick={() => setEditorOpen(false)}
-                className="p-1.5 text-[#d8cfc0] hover:text-[#f4efe6] cursor-pointer"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#d8cfc0] hover:text-[#f4efe6] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1245,8 +1258,8 @@ export function StaffPortal() {
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-6 pt-1 text-sm font-normal text-[#e4dbcc]">
-                <label className="inline-flex items-center gap-2 cursor-pointer">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-sm font-normal text-[#e4dbcc]">
+                <label className="inline-flex items-center gap-2.5 min-h-[44px] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formAvailable}
@@ -1256,7 +1269,7 @@ export function StaffPortal() {
                   <span>Available Today</span>
                 </label>
 
-                <label className="inline-flex items-center gap-2 cursor-pointer">
+                <label className="inline-flex items-center gap-2.5 min-h-[44px] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formFeatured}
@@ -1267,18 +1280,18 @@ export function StaffPortal() {
                 </label>
               </div>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-[#f4efe6]/12">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-3 border-t border-[#f4efe6]/12">
                 <button
                   type="button"
                   onClick={() => setEditorOpen(false)}
-                  className="px-5 py-2.5 rounded-full text-xs font-medium uppercase tracking-[0.12em] border border-[#f4efe6]/25 text-[#e4dbcc] hover:text-[#f4efe6] cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 rounded-full text-xs font-medium uppercase tracking-[0.12em] border border-[#f4efe6]/25 text-[#e4dbcc] hover:text-[#f4efe6] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingItem}
-                  className="px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] disabled:opacity-60 cursor-pointer"
+                  className="min-h-[44px] px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#c89d54] text-[#0b0a09] hover:bg-[#f4efe6] disabled:opacity-60 cursor-pointer"
                 >
                   {savingItem ? 'Saving...' : 'Save Item'}
                 </button>

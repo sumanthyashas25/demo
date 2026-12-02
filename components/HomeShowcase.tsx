@@ -103,6 +103,17 @@ export function HomeShowcase() {
   }>({ key: 0, angle: 0, x: 0 });
   const isRepairing = repairQueue.length > 0;
 
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(typeof window !== 'undefined' && window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile, { passive: true });
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   const ensureAudioUnlocked = useCallback(() => {
     audioUnlockedRef.current = true;
     unlockBarrelAudio();
@@ -260,7 +271,7 @@ export function HomeShowcase() {
 
 
         {/* Responsive Hero Frame: adapts across Mobile, Tablet, and PC */}
-        <div className="h-[72svh] min-h-[500px] sm:h-[78svh] lg:h-[calc(100svh-74px)] flex items-center justify-center overflow-hidden z-10">
+        <div className="h-[64svh] min-h-[420px] sm:h-[78svh] lg:h-[calc(100svh-74px)] flex items-center justify-center overflow-hidden z-10">
           <div
             className="relative w-full h-full overflow-hidden bg-[#0b0a09]"
           >
@@ -275,7 +286,7 @@ export function HomeShowcase() {
               quality={92}
               sizes="100vw"
               referrerPolicy="no-referrer"
-              className="object-cover object-[50%_36%]"
+              className="object-cover object-[50%_38%] sm:object-[50%_36%]"
             />
 
             {/* Realistic Animated Glowing Lights Layer (Only the 5 marked light fixtures glow) */}
@@ -287,44 +298,45 @@ export function HomeShowcase() {
               className="absolute inset-0 pointer-events-none"
               style={{
                 background:
-                  'linear-gradient(to top, rgba(11,10,9,0.90) 0%, rgba(11,10,9,0.42) 20%, rgba(11,10,9,0) 42%, rgba(11,10,9,0) 82%, rgba(11,10,9,0.22) 100%)',
+                  'linear-gradient(to top, rgba(11,10,9,0.92) 0%, rgba(11,10,9,0.48) 22%, rgba(11,10,9,0) 44%, rgba(11,10,9,0) 82%, rgba(11,10,9,0.24) 100%)',
               }}
             />
 
             {/* Hero Overlay Content */}
             <motion.div
               style={{ opacity: heroOverlayOpacity }}
-              className="relative z-10 h-full mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-5 sm:py-7 lg:py-8 flex flex-col justify-between"
+              className="relative z-10 h-full mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-4 sm:py-7 lg:py-8 flex flex-col justify-between"
             >
               <h1 className="sr-only font-extrabold">
                 Barrel House Bar &amp; Kitchen — Good Food. Great Spirits. Better Company. Bannerghatta Road, Bengaluru.
               </h1>
 
               {/* Top Location Marker */}
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-2 sm:gap-4">
                 <motion.p
                   initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.75, delay: 0.15, ease: [0.25, 1, 0.5, 1] }}
-                  className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.2em] text-[#dfb86c]"
+                  className="text-[10px] sm:text-xs font-medium uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#dfb86c]"
                 >
                   Bannerghatta Road · Bengaluru
                 </motion.p>
-                <p className="hidden sm:block text-xs font-medium uppercase tracking-[0.16em] text-[#f4efe6]/85">
-                  Open Daily · 12 PM – 11:30 PM
+                <p className="text-[10px] sm:text-xs font-medium uppercase tracking-[0.12em] sm:tracking-[0.16em] text-[#f4efe6]/85 whitespace-nowrap">
+                  <span className="sm:hidden">12 PM – 11:30 PM</span>
+                  <span className="hidden sm:inline">Open Daily · 12 PM – 11:30 PM</span>
                 </p>
               </div>
 
-              {/* Lower Hero: 3-Col Strip */}
+              {/* Lower Hero: Compact 3-Col Strip */}
               <motion.div
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 1, 0.5, 1] }}
-                className="pt-4"
+                className="pt-3 sm:pt-4"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-0 text-center items-center border-t border-[#c89d54]/28 pt-3">
-                  <div className="px-3 py-0.5">
-                    <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#dfb86c]">
+                <div className="grid grid-cols-3 divide-x divide-[#c89d54]/28 text-center items-center border-t border-[#c89d54]/28 pt-2.5 sm:pt-3">
+                  <div className="px-1.5 sm:px-3 py-0.5">
+                    <p className="text-[10px] sm:text-xs font-medium uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[#dfb86c] leading-tight">
                       Courtyard &amp; Lounge
                     </p>
                     <p className="text-xs font-medium text-[#f4efe6]/85 mt-0.5 hidden sm:block">
@@ -332,8 +344,8 @@ export function HomeShowcase() {
                     </p>
                   </div>
 
-                  <div className="px-3 py-0.5 sm:border-l sm:border-[#c89d54]/35">
-                    <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#dfb86c]">
+                  <div className="px-1.5 sm:px-3 py-0.5">
+                    <p className="text-[10px] sm:text-xs font-medium uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[#dfb86c] leading-tight">
                       Multi-Cuisine &amp; Bar
                     </p>
                     <p className="text-xs font-medium text-[#f4efe6]/85 mt-0.5 hidden sm:block">
@@ -341,8 +353,8 @@ export function HomeShowcase() {
                     </p>
                   </div>
 
-                  <div className="px-3 py-0.5 sm:border-l sm:border-[#c89d54]/35">
-                    <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#dfb86c]">
+                  <div className="px-1.5 sm:px-3 py-0.5">
+                    <p className="text-[10px] sm:text-xs font-medium uppercase tracking-[0.08em] sm:tracking-[0.14em] text-[#dfb86c] leading-tight">
                       Sports &amp; Celebrations
                     </p>
                     <p className="text-xs font-medium text-[#f4efe6]/85 mt-0.5 hidden sm:block">
@@ -362,13 +374,15 @@ export function HomeShowcase() {
       <section
         id="prologue"
         ref={prologueRef}
-        className="relative min-h-[72vh] sm:min-h-[84vh] lg:min-h-[100vh] bg-[#0b0a09] text-[#f4efe6] overflow-x-clip flex flex-col justify-between py-16 sm:py-24 lg:py-28"
+        className="relative lg:min-h-[100vh] bg-[#0b0a09] text-[#f4efe6] overflow-x-clip flex flex-col justify-between py-14 sm:py-20 lg:py-28 gap-10 lg:gap-0"
       >
-        {/* Recognizable 3-Barrel Pyramid in Signature Slat Lines Style with Dynamic Cinematic Animation */}
+        {/* Recognizable 3-Barrel Pyramid in Signature Slat Lines Style with Dynamic Cinematic Animation
+            Stacked cleanly in document flow on mobile/tablet so it NEVER collides with quote text,
+            and anchored left-bottom on lg+ desktop */}
         <motion.div
           aria-hidden="true"
           style={{ y: barrelY, rotate: barrelRotate, scale: barrelScale }}
-          className="absolute left-2 sm:left-6 lg:left-12 bottom-2 sm:bottom-4 lg:bottom-6 w-[86vw] max-w-[500px] sm:max-w-[580px] lg:max-w-[680px] aspect-square pointer-events-none will-change-transform z-10"
+          className="order-2 lg:order-none relative mx-auto mt-2 lg:mt-0 lg:mx-0 lg:absolute lg:left-12 lg:bottom-6 w-[90vw] max-w-[420px] sm:max-w-[520px] lg:max-w-[680px] aspect-square pointer-events-none will-change-transform z-10"
         >
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 35, scale: 0.92 }}
@@ -377,12 +391,12 @@ export function HomeShowcase() {
             transition={{ duration: 1.0, ease: [0.25, 1, 0.5, 1] }}
             className="relative w-full h-full flex items-center justify-center [perspective:1000px]"
           >
-            {/* Atmospheric Warm Golden Backlight Radial Aura behind the barrels */}
+            {/* Atmospheric Warm Golden Backlight behind the barrels — soft wide glow conforming naturally to the pyramid */}
             <div
-              className="absolute inset-2 sm:inset-6 rounded-full pointer-events-none"
+              className="absolute inset-0 pointer-events-none"
               style={{
                 background:
-                  'radial-gradient(ellipse at 50% 55%, rgba(223, 184, 108, 0.28) 0%, rgba(200, 157, 84, 0.12) 42%, rgba(200, 157, 84, 0.02) 70%, transparent 85%)',
+                  'radial-gradient(ellipse 85% 72% at 50% 56%, rgba(223, 184, 108, 0.20) 0%, rgba(200, 157, 84, 0.07) 48%, transparent 78%)',
               }}
             />
 
@@ -411,8 +425,8 @@ export function HomeShowcase() {
                       x: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
                     }
               }
-              className="relative w-[92%] h-[92%] flex items-center justify-center cursor-pointer pointer-events-auto group will-change-transform"
-              title="Click anywhere on the barrels to puncture & pour golden liquid"
+              className="relative w-[92%] h-[92%] flex items-center justify-center cursor-pointer pointer-events-auto group will-change-transform touch-manipulation"
+              title="Tap anywhere on the barrels to puncture & pour golden liquid"
             >
               {/* Sculpted Ground Contact Shadow beneath the barrel pyramid */}
               <div
@@ -424,9 +438,9 @@ export function HomeShowcase() {
                 }}
               />
 
-              {/* Architectural Editorial Hover Prompt (Zero-Pill Craft) */}
-              <div className="absolute -top-4 left-1/2 -translate-x-1/2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 bg-[#0b0a09]/92 backdrop-blur-sm border border-[#c89d54]/55 text-[#dfb86c] text-[10px] font-medium uppercase tracking-[0.2em] px-3.5 py-1.5 pointer-events-none shadow-[0_10px_28px_rgba(0,0,0,0.7)] z-30 whitespace-nowrap">
-                {leaks.length > 0 ? 'Tap barrel to puncture · Tap breach to seal' : 'Tap barrel to puncture & pour'}
+              {/* Architectural Editorial Tap/Hover Prompt (always subtly visible on mobile touch, hover-revealed on lg+) */}
+              <div className="absolute -top-3 sm:-top-4 left-1/2 -translate-x-1/2 opacity-95 lg:opacity-0 lg:translate-y-1 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 transition-all duration-300 bg-[#0b0a09]/92 backdrop-blur-sm border border-[#c89d54]/55 text-[#dfb86c] text-[9px] sm:text-[10px] font-medium uppercase tracking-[0.16em] sm:tracking-[0.2em] px-3 sm:px-3.5 py-1.5 pointer-events-none shadow-[0_10px_28px_rgba(0,0,0,0.7)] z-30 whitespace-nowrap">
+                {leaks.length > 0 ? 'Tap barrel to pour · Tap breach to seal' : 'Tap barrel to puncture & pour'}
               </div>
 
               <BarrelLiquidLeaks
@@ -449,7 +463,7 @@ export function HomeShowcase() {
                   type="button"
                   disabled={isRepairing}
                   onClick={handleStartRepair}
-                  className="absolute bottom-3 right-3 bg-[#0b0a09]/92 hover:bg-[#141210] disabled:opacity-75 disabled:cursor-wait border border-[#c89d54]/60 hover:border-[#dfb86c] text-[#dfb86c] text-[10px] font-semibold uppercase tracking-[0.16em] px-3 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.7)] pointer-events-auto z-50 transition-colors"
+                  className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 min-h-[44px] sm:min-h-[38px] bg-[#0b0a09]/95 hover:bg-[#141210] disabled:opacity-75 disabled:cursor-wait border border-[#c89d54]/70 hover:border-[#dfb86c] text-[#dfb86c] text-[11px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] px-4 sm:px-3 py-2 sm:py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.75)] pointer-events-auto z-50 transition-colors"
                 >
                   {isRepairing
                     ? 'Sealing Barrel...'
@@ -459,59 +473,64 @@ export function HomeShowcase() {
                 </button>
               )}
 
-              {/* Layer 1: Balanced warm oak & brass underlay giving subtle dimensional depth behind the bright gold lines */}
-              <div
-                className="absolute inset-0 pointer-events-none opacity-[0.34] mix-blend-screen transition-transform duration-700 ease-out group-hover:scale-[1.015]"
-                style={{
-                  WebkitMaskImage:
-                    'radial-gradient(ellipse 84% 82% at 50% 52%, #000 58%, transparent 94%)',
-                  maskImage:
-                    'radial-gradient(ellipse 84% 82% at 50% 52%, #000 58%, transparent 94%)',
-                }}
-              >
+              {/* Layer 1: Solid Obsidian Silhouette Backing — ensures clean pitch-black body so background glow never bleeds through */}
+              <div className="absolute inset-0 pointer-events-none transition-transform duration-700 ease-out group-hover:scale-[1.015]">
                 <Image
                   src={VENUE_IMAGES.barrel}
-                  alt="Stacked toasted oak barrels at Barrel House Bar & Kitchen"
+                  alt="Stacked oak barrels in signature golden line design"
                   fill
+                  priority
                   quality={90}
-                  sizes="(max-width: 640px) 88vw, (max-width: 1024px) 540px, 680px"
+                  sizes="(max-width: 640px) 90vw, (max-width: 1024px) 520px, 680px"
                   referrerPolicy="no-referrer"
-                  className="object-contain object-center select-none contrast-[1.22] brightness-[1.26] saturate-[1.05]"
+                  className="object-contain object-center select-none brightness-0 opacity-100"
                 />
               </div>
 
-              {/* Layer 2: High-Density Luminous Thin Golden Vertical Slat Lines */}
+              {/* Layer 2: Subtle Deep Amber Oak Depth Tint — provides a faint whisper of warm wood tone between the golden lines without obscuring the line art */}
+              <div className="absolute inset-0 pointer-events-none opacity-[0.14] mix-blend-screen transition-transform duration-700 ease-out group-hover:scale-[1.015]">
+                <Image
+                  src={VENUE_IMAGES.barrel}
+                  alt=""
+                  fill
+                  sizes="(max-width: 640px) 90vw, (max-width: 1024px) 520px, 680px"
+                  referrerPolicy="no-referrer"
+                  className="object-contain object-center select-none contrast-[1.25] brightness-[1.15] saturate-[1.1]"
+                />
+              </div>
+
+              {/* Layer 3: Signature Golden Line Design Barrel Pyramid — Luminous vertical architectural slat lines forming the 3 barrels */}
               <div className="relative w-full h-full pointer-events-none transition-transform duration-700 ease-out group-hover:scale-[1.015]">
                 <SlatCanvas
                   src={VENUE_IMAGES.barrel}
                   bgColor="#0b0a09"
                   fillColor="#f0ca7d"
-                  cut={0.07}
+                  cut={0.03}
                   cutWhite={1.05}
                   invert={true}
                   ambientShimmer={false}
                   config={{
-                    xSquares: 172,
-                    ySquares: 344,
-                    blackPoint: 12,
-                    whitePoint: 145,
-                    gamma: 0.58,
-                    minSquareWidth: 0.14,
-                    maxSquareWidth: 0.62,
+                    xSquares: isMobile ? 116 : 144,
+                    ySquares: 360,
+                    blackPoint: 14,
+                    whitePoint: 172,
+                    gamma: 0.70,
+                    minSquareWidth: 0.10,
+                    maxSquareWidth: 0.78,
                     bgOpacity: 0,
                     fillOpacity: 1.0,
                   }}
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain drop-shadow-[0_8px_32px_rgba(240,202,125,0.22)]"
                 />
               </div>
             </motion.div>
           </motion.div>
         </motion.div>
 
-        {/* Right-Aligned Manifesto Quote */}
-        <div className="relative z-20 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-12 flex justify-end pointer-events-none">
-          <div className="max-w-[680px] text-left lg:text-right space-y-6 pointer-events-none lg:pointer-events-auto">
-            <h2 className="text-[clamp(1.65rem,3.9vw,2.75rem)] font-bold uppercase leading-[1.12] tracking-[-0.015em] text-[#f4efe6]">
+        {/* Right-Aligned Manifesto Quote (Order 1 on mobile above barrel, right column on lg+) */}
+        <div className="order-1 lg:order-none relative z-20 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-12 flex justify-end pointer-events-none">
+          <div className="max-w-[680px] text-left lg:text-right space-y-5 sm:space-y-6 pointer-events-none lg:pointer-events-auto">
+            <h2 className="text-[clamp(1.55rem,5.4vw,2.75rem)] font-bold uppercase leading-[1.12] tracking-[-0.015em] text-[#f4efe6]">
               {shouldReduceMotion
                 ? PROLOGUE_PHRASES.join(' ')
                 : PROLOGUE_PHRASES.map((phrase, idx) => (
@@ -531,7 +550,7 @@ export function HomeShowcase() {
         </div>
 
         {/* Centered · · · PROLOGUE · · · */}
-        <div className="relative z-10 text-center pt-12 sm:pt-16 pointer-events-none">
+        <div className="order-3 lg:order-none relative z-10 text-center pt-2 sm:pt-6 lg:pt-16 pointer-events-none">
           <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#c89d54]">
             <span aria-hidden="true" className="mr-3 opacity-70">• • •</span>
             Prologue
@@ -727,7 +746,7 @@ export function HomeShowcase() {
                       key={item.id}
                       className="py-4 flex items-start justify-between gap-4 sm:gap-6"
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#5c4a2b]">
                           <span>{item.category}</span>
                           <span aria-hidden="true">·</span>
@@ -739,14 +758,14 @@ export function HomeShowcase() {
                               : 'Non-Veg'}
                           </span>
                         </div>
-                        <h4 className="text-lg sm:text-xl font-semibold text-[#0b0a09] leading-snug">
+                        <h4 className="text-base sm:text-xl font-semibold text-[#0b0a09] leading-snug">
                           {item.name}
                         </h4>
                         <p className="text-sm font-normal text-[#29241e] leading-relaxed">
                           {item.description}
                         </p>
                       </div>
-                      <span className="text-lg sm:text-xl font-semibold text-[#0b0a09] tabular-nums shrink-0 pt-5">
+                      <span className="text-base sm:text-xl font-semibold text-[#0b0a09] tabular-nums shrink-0 pt-0.5 sm:pt-5">
                         ₹{item.price}
                       </span>
                     </div>
@@ -768,16 +787,16 @@ export function HomeShowcase() {
                       key={item.id}
                       className="py-4 flex items-start justify-between gap-4 sm:gap-6"
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1 min-w-0 flex-1">
                         <p className="text-xs font-medium text-[#5c4a2b]">{item.category}</p>
-                        <h4 className="text-lg sm:text-xl font-semibold text-[#0b0a09] leading-snug">
+                        <h4 className="text-base sm:text-xl font-semibold text-[#0b0a09] leading-snug">
                           {item.name}
                         </h4>
                         <p className="text-sm font-normal text-[#29241e] leading-relaxed">
                           {item.description}
                         </p>
                       </div>
-                      <span className="text-lg sm:text-xl font-semibold text-[#0b0a09] tabular-nums shrink-0 pt-5">
+                      <span className="text-base sm:text-xl font-semibold text-[#0b0a09] tabular-nums shrink-0 pt-0.5 sm:pt-5">
                         ₹{item.price}
                       </span>
                     </div>
@@ -865,9 +884,9 @@ export function HomeShowcase() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
                 <MagneticWrap>
-                  <ReserveTableButton variant="gold">
+                  <ReserveTableButton variant="gold" className="w-full sm:w-auto">
                     Book a Table
                   </ReserveTableButton>
                 </MagneticWrap>
@@ -875,7 +894,7 @@ export function HomeShowcase() {
                   href={VENUE.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-full border border-[#c89d54]/45 text-[#f4efe6] hover:border-[#f4efe6] text-xs font-bold uppercase tracking-[0.12em] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-full border border-[#c89d54]/45 text-[#f4efe6] hover:border-[#f4efe6] text-xs font-bold uppercase tracking-[0.12em] transition-colors whitespace-nowrap w-full sm:w-auto"
                 >
                   <span>Get Directions</span>
                   <ArrowUpRight className="h-4 w-4 text-[#c89d54]" />

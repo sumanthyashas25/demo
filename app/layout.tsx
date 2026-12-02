@@ -129,7 +129,7 @@ export default function RootLayout({
             <BarrelLoader />
             <ReserveTransitionProvider>
               <SiteHeader />
-              <main className="flex-1">
+              <main className="flex-1 overflow-x-clip">
                 <PageTransition>{children}</PageTransition>
               </main>
               <SiteFooter />
