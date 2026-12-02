@@ -59,6 +59,10 @@ export const metadata: Metadata = {
     description: VENUE.seo.description,
     images: [VENUE_IMAGES.goldenFeatureWall],
   },
+  icons: {
+    icon: '/assets/test-crest-32.png',
+    apple: '/assets/test-crest-512.png',
+  },
   robots: {
     index: true,
     follow: true,

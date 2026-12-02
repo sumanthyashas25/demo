@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   motion,
+  AnimatePresence,
   useReducedMotion,
   useScroll,
   useTransform,
@@ -104,6 +105,7 @@ export function HomeShowcase() {
   const isRepairing = repairQueue.length > 0;
 
   const [isMobile, setIsMobile] = useState(false);
+  const [barrelFlash, setBarrelFlash] = useState(false);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -122,6 +124,14 @@ export function HomeShowcase() {
   const handleBarrelClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (isRepairing) return;
     ensureAudioUnlocked();
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate(35);
+      } catch {}
+    }
+    setBarrelFlash(true);
+    window.setTimeout(() => setBarrelFlash(false), 320);
+
     const rect = e.currentTarget.getBoundingClientRect();
     const x = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(12, Math.min(86, ((e.clientY - rect.top) / rect.height) * 100));
@@ -179,6 +189,11 @@ export function HomeShowcase() {
     e.stopPropagation();
     if (isRepairing || leaks.length === 0) return;
     ensureAudioUnlocked();
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate([30, 45, 30]);
+      } catch {}
+    }
     // Subtle initial roll settle + barrel-rolling sound before cooper starts
     playBarrelRoll(0.55, 400);
     setBarrelRock({ key: Date.now(), angle: -1.1, x: -3 });
@@ -448,6 +463,19 @@ export function HomeShowcase() {
                 sealedBursts={sealedBursts}
                 onSealLeak={handleSealLeak}
               />
+
+              {/* Visual Feedback Color Shift / Ripple Ring on Interaction */}
+              <AnimatePresence>
+                {barrelFlash && (
+                  <motion.div
+                    initial={{ scale: 0.88, opacity: 1 }}
+                    animate={{ scale: 1.06, opacity: [1, 0.75, 0] }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35, ease: 'easeOut' }}
+                    className="absolute inset-0 rounded-full border-2 border-[#dfb86c] bg-[#dfb86c]/20 pointer-events-none z-40"
+                  />
+                )}
+              </AnimatePresence>
 
               {isRepairing && (
                 <BarrelCooperAnimation
