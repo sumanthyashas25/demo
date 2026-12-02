@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -17,6 +17,12 @@ import { SlatCanvas } from '@/components/SlatCanvas';
 import { MagneticWrap } from '@/components/MagneticWrap';
 import { HeroLights } from '@/components/HeroLights';
 import { ReserveTableButton } from '@/components/ReserveTableTransition';
+import {
+  BarrelLiquidLeaks,
+  type BarrelLeak,
+  type SealedBurst,
+} from '@/components/BarrelLiquidLeaks';
+import { BarrelCooperAnimation } from '@/components/BarrelCooperAnimation';
 
 const PROLOGUE_PHRASES = [
   'WHERE GOOD FOOD',
@@ -81,14 +87,62 @@ export function HomeShowcase() {
 
   const heroAreaRef = useRef<HTMLDivElement | null>(null);
   const prologueRef = useRef<HTMLElement | null>(null);
-  const [leaks, setLeaks] = useState<Array<{ id: number; x: number; y: number }>>([]);
+  const [leaks, setLeaks] = useState<BarrelLeak[]>([]);
+  const [sealedBursts, setSealedBursts] = useState<SealedBurst[]>([]);
+  const [repairQueue, setRepairQueue] = useState<BarrelLeak[]>([]);
+  const isRepairing = repairQueue.length > 0;
 
   const handleBarrelClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isRepairing) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setLeaks((prev) => [...prev, { id: Date.now(), x, y }]);
+    const x = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(12, Math.min(86, ((e.clientY - rect.top) / rect.height) * 100));
+
+    // Shoot pressurized jet outward relative to pyramid & stave curvature
+    const centerAnchor = y < 48 ? 49 : x < 44 ? 32 : 66;
+    const dir: 1 | -1 = x < centerAnchor ? -1 : 1;
+    const pressureSpread = 13 + (y / 100) * 6;
+    const lift = y < 45 ? -7.5 : y < 68 ? -4.2 : -1.8;
+
+    setLeaks((prev) => [
+      ...prev.slice(-5),
+      { id: Date.now(), x, y, dir, spread: pressureSpread, lift },
+    ]);
   };
+
+  const spawnSealedBurst = useCallback((points: Array<{ x: number; y: number }>) => {
+    if (points.length === 0) return;
+    const now = Date.now();
+    const bursts = points.map((pt, idx) => ({
+      id: now + idx + Math.floor(Math.random() * 1000),
+      x: pt.x,
+      y: pt.y,
+    }));
+    setSealedBursts((prev) => [...prev, ...bursts]);
+    const ids = new Set(bursts.map((b) => b.id));
+    window.setTimeout(() => {
+      setSealedBursts((prev) => prev.filter((b) => !ids.has(b.id)));
+    }, 850);
+  }, []);
+
+  const handleSealLeak = useCallback(
+    (id: number, x: number, y: number) => {
+      setLeaks((prev) => prev.filter((item) => item.id !== id));
+      spawnSealedBurst([{ x, y }]);
+    },
+    [spawnSealedBurst]
+  );
+
+  const handleStartRepair = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (isRepairing || leaks.length === 0) return;
+    setRepairQueue([...leaks]);
+  };
+
+  const handleCooperComplete = useCallback(() => {
+    setLeaks([]);
+    setRepairQueue([]);
+  }, []);
 
   const { scrollYProgress: heroProgress } = useScroll({
     target: heroAreaRef,
@@ -151,7 +205,9 @@ export function HomeShowcase() {
               alt="Barrel House Bar & Kitchen golden circular emblem feature wall on Bannerghatta Road"
               fill
               priority
-              quality={82}
+              fetchPriority="high"
+              decoding="sync"
+              quality={92}
               sizes="100vw"
               referrerPolicy="no-referrer"
               className="object-cover object-[50%_36%]"
@@ -160,13 +216,13 @@ export function HomeShowcase() {
             {/* Realistic Animated Glowing Lights Layer (Only the 5 marked light fixtures glow) */}
             <HeroLights />
 
-            {/* Measured Edge Scrim keeping ambient glow and bottom strip balanced */}
+            {/* Measured Edge Scrim keeping bottom strip readable while preserving top & emblem crispness */}
             <div
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none"
               style={{
                 background:
-                  'linear-gradient(to top, rgba(11,10,9,0.92) 0%, rgba(11,10,9,0.48) 22%, rgba(11,10,9,0.02) 52%, rgba(11,10,9,0.36) 100%)',
+                  'linear-gradient(to top, rgba(11,10,9,0.90) 0%, rgba(11,10,9,0.42) 20%, rgba(11,10,9,0) 42%, rgba(11,10,9,0) 82%, rgba(11,10,9,0.22) 100%)',
               }}
             />
 
@@ -265,14 +321,14 @@ export function HomeShowcase() {
               }}
             />
 
-            {/* Interactive Barrel Stack (GPU-light hover & tap without heavy multi-pass drop-shadow blur) */}
+            {/* Interactive Barrel Stack — High-Craft Studio Oak & Retina Golden Slat Centerpiece */}
             <motion.div
               onClick={handleBarrelClick}
               animate={
                 shouldReduceMotion
                   ? undefined
                   : {
-                      y: [0, -10, 0],
+                      y: [0, -8, 0],
                     }
               }
               transition={
@@ -287,80 +343,91 @@ export function HomeShowcase() {
               className="relative w-[92%] h-[92%] flex items-center justify-center cursor-pointer pointer-events-auto group will-change-transform"
               title="Click anywhere on the barrels to puncture & pour golden liquid"
             >
-              <div className="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-[#141210]/95 border border-[#c89d54]/60 text-[#dfb86c] text-[10px] uppercase tracking-widest px-3 py-1 rounded-full pointer-events-none shadow-xl z-30 whitespace-nowrap">
-                Tap barrel to puncture &amp; pour liquid
+              {/* Sculpted Ground Contact Shadow beneath the barrel pyramid */}
+              <div
+                aria-hidden="true"
+                className="absolute bottom-[4%] left-[12%] right-[10%] h-[12%] rounded-[50%] pointer-events-none"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at center, rgba(0, 0, 0, 0.94) 0%, rgba(11, 10, 9, 0.65) 52%, transparent 80%)',
+                }}
+              />
+
+              {/* Architectural Editorial Hover Prompt (Zero-Pill Craft) */}
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 bg-[#0b0a09]/92 backdrop-blur-sm border border-[#c89d54]/55 text-[#dfb86c] text-[10px] font-medium uppercase tracking-[0.2em] px-3.5 py-1.5 pointer-events-none shadow-[0_10px_28px_rgba(0,0,0,0.7)] z-30 whitespace-nowrap">
+                {leaks.length > 0 ? 'Tap barrel to puncture · Tap breach to seal' : 'Tap barrel to puncture & pour'}
               </div>
 
-              {leaks.map((leak) => (
-                <div key={leak.id} className="absolute inset-0 pointer-events-none z-30">
-                  {/* Puncture hole / dent */}
-                  <div
-                    className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full bg-[#0b0a09] border-2 border-[#ffd700] shadow-[0_0_12px_#ffd700]"
-                    style={{ left: `${leak.x}%`, top: `${leak.y}%` }}
-                  />
-                  {/* Flowing liquid stream */}
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: `${Math.max(20, 100 - leak.y)}%`, opacity: [0.4, 1, 0.85] }}
-                    transition={{ duration: 0.5, ease: 'easeOut' }}
-                    className="absolute w-2.5 -ml-1.25 bg-gradient-to-b from-[#fff1a8] via-[#ffd700] to-[#c89d54] rounded-full shadow-[0_0_16px_#ffd700]"
-                    style={{ left: `${leak.x}%`, top: `${leak.y}%` }}
-                  />
-                  {/* Liquid splash / pool at base */}
-                  <motion.div
-                    initial={{ scale: 0, opacity: 0 }}
-                    animate={{ scale: [0.4, 1.4, 1], opacity: [0, 1, 0.75] }}
-                    transition={{ duration: 0.7, repeat: Infinity, repeatType: 'reverse' }}
-                    className="absolute w-8 h-2.5 -ml-4 bg-[#ffd700] rounded-full blur-[1px] shadow-[0_0_10px_#ffd700]"
-                    style={{ left: `${leak.x}%`, top: '91%' }}
-                  />
-                </div>
-              ))}
+              <BarrelLiquidLeaks
+                leaks={leaks}
+                sealedBursts={sealedBursts}
+                onSealLeak={handleSealLeak}
+              />
 
-              {leaks.length > 0 && (
+              {isRepairing && (
+                <BarrelCooperAnimation
+                  queue={repairQueue}
+                  onSealHole={handleSealLeak}
+                  onComplete={handleCooperComplete}
+                />
+              )}
+
+              {(leaks.length > 0 || isRepairing) && (
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setLeaks([]);
-                  }}
-                  className="absolute bottom-2 right-2 bg-[#141210]/90 hover:bg-[#141210] border border-[#c89d54]/60 text-[#dfb86c] text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-md shadow-lg pointer-events-auto z-40 transition-colors"
+                  type="button"
+                  disabled={isRepairing}
+                  onClick={handleStartRepair}
+                  className="absolute bottom-3 right-3 bg-[#0b0a09]/92 hover:bg-[#141210] disabled:opacity-75 disabled:cursor-wait border border-[#c89d54]/60 hover:border-[#dfb86c] text-[#dfb86c] text-[10px] font-semibold uppercase tracking-[0.16em] px-3 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.7)] pointer-events-auto z-40 transition-colors"
                 >
-                  Reset Barrels
+                  {isRepairing
+                    ? 'Sealing Barrel...'
+                    : leaks.length > 1
+                    ? 'Seal All Barrels'
+                    : 'Seal Barrel'}
                 </button>
               )}
 
-              {/* Layer 1: Recognizable warm photographic underlay providing rich stave, hoop & woodgrain depth */}
-              <div className="absolute inset-0 opacity-40 mix-blend-screen pointer-events-none">
+              {/* Layer 1: Balanced warm oak & brass underlay giving subtle dimensional depth behind the bright gold lines */}
+              <div
+                className="absolute inset-0 pointer-events-none opacity-[0.34] mix-blend-screen transition-transform duration-700 ease-out group-hover:scale-[1.015]"
+                style={{
+                  WebkitMaskImage:
+                    'radial-gradient(ellipse 84% 82% at 50% 52%, #000 58%, transparent 94%)',
+                  maskImage:
+                    'radial-gradient(ellipse 84% 82% at 50% 52%, #000 58%, transparent 94%)',
+                }}
+              >
                 <Image
                   src={VENUE_IMAGES.barrel}
-                  alt="Stacked oak barrels at Barrel House Bar & Kitchen"
+                  alt="Stacked toasted oak barrels at Barrel House Bar & Kitchen"
                   fill
-                  quality={82}
+                  quality={90}
                   sizes="(max-width: 640px) 88vw, (max-width: 1024px) 540px, 680px"
                   referrerPolicy="no-referrer"
-                  className="object-contain object-bottom-left select-none contrast-125 brightness-95 sepia-[0.3]"
+                  className="object-contain object-center select-none contrast-[1.22] brightness-[1.26] saturate-[1.05]"
                 />
               </div>
 
-              {/* Layer 2: Signature Golden Slat Lines Canvas (single GPU bake, no 60fps loop) */}
-              <div className="relative w-full h-full pointer-events-none">
+              {/* Layer 2: High-Density Luminous Thin Golden Vertical Slat Lines */}
+              <div className="relative w-full h-full pointer-events-none transition-transform duration-700 ease-out group-hover:scale-[1.015]">
                 <SlatCanvas
                   src={VENUE_IMAGES.barrel}
                   bgColor="#0b0a09"
-                  fillColor="#dfb86c"
-                  cut={0.0}
-                  cutWhite={1.1}
+                  fillColor="#f0ca7d"
+                  cut={0.07}
+                  cutWhite={1.05}
                   invert={true}
                   ambientShimmer={false}
                   config={{
-                    xSquares: 108,
-                    ySquares: 108,
-                    blackPoint: 15,
-                    whitePoint: 240,
-                    minSquareWidth: 0.06,
-                    maxSquareWidth: 1.0,
+                    xSquares: 172,
+                    ySquares: 344,
+                    blackPoint: 12,
+                    whitePoint: 145,
+                    gamma: 0.58,
+                    minSquareWidth: 0.14,
+                    maxSquareWidth: 0.62,
                     bgOpacity: 0,
-                    fillOpacity: 0.95,
+                    fillOpacity: 1.0,
                   }}
                   className="w-full h-full object-contain"
                 />

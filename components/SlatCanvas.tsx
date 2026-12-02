@@ -185,10 +185,12 @@ function downsampleAndBakeMask(
   cutWhite: number,
   erodeEdges: boolean
 ): HTMLCanvasElement {
-  const targetW = Math.max(1, cols * 3);
-  const targetH = Math.max(1, rows * 3);
   const srcW = source instanceof HTMLImageElement ? source.naturalWidth || 600 : source.width;
   const srcH = source instanceof HTMLImageElement ? source.naturalHeight || 400 : source.height;
+  const scaleW = Math.max(1, Math.min(3, Math.floor(srcW / Math.max(1, cols)) || 1));
+  const scaleH = Math.max(1, Math.min(3, Math.floor(srcH / Math.max(1, rows)) || 1));
+  const targetW = Math.max(1, cols * scaleW);
+  const targetH = Math.max(1, rows * scaleH);
 
   let curCanvas = document.createElement('canvas');
   curCanvas.width = Math.max(1, srcW);
@@ -249,11 +251,14 @@ function downsampleAndBakeMask(
   if (!gridCtx) return gridCanvas;
   const outImg = gridCtx.createImageData(cols, rows);
   const out = outImg.data;
+  const sampleCount = scaleW * scaleH;
 
   for (let row = 0; row < rows; row++) {
-    const sy = row * 3 + 1;
+    const y0 = row * scaleH;
+    const sy = y0 + Math.floor(scaleH / 2);
     for (let col = 0; col < cols; col++) {
-      const sx = col * 3 + 1;
+      const x0 = col * scaleW;
+      const sx = x0 + Math.floor(scaleW / 2);
       const outIdx = (row * cols + col) * 4;
 
       const voidPixel = erodeEdges
@@ -274,11 +279,24 @@ function downsampleAndBakeMask(
         out[outIdx + 2] = 0;
         out[outIdx + 3] = 0;
       } else {
-        const sIdx = (sy * targetW + sx) * 4;
-        out[outIdx] = srcData[sIdx];
-        out[outIdx + 1] = srcData[sIdx + 1];
-        out[outIdx + 2] = srcData[sIdx + 2];
-        out[outIdx + 3] = srcData[sIdx + 3];
+        let sumR = 0;
+        let sumG = 0;
+        let sumB = 0;
+        let sumA = 0;
+        for (let dy = 0; dy < scaleH; dy++) {
+          const rowOff = (y0 + dy) * targetW;
+          for (let dx = 0; dx < scaleW; dx++) {
+            const sIdx = (rowOff + x0 + dx) * 4;
+            sumR += srcData[sIdx];
+            sumG += srcData[sIdx + 1];
+            sumB += srcData[sIdx + 2];
+            sumA += srcData[sIdx + 3];
+          }
+        }
+        out[outIdx] = Math.round(sumR / sampleCount);
+        out[outIdx + 1] = Math.round(sumG / sampleCount);
+        out[outIdx + 2] = Math.round(sumB / sampleCount);
+        out[outIdx + 3] = Math.round(sumA / sampleCount);
       }
     }
   }
@@ -312,6 +330,7 @@ const FRAGMENT_SHADER = `
   uniform vec3 u_fill;
   uniform float u_fillOpacity;
   uniform float u_invert;
+  uniform vec2 u_res;
   uniform float u_shimmerPhase;
   uniform float u_shimmerAmp;
   varying vec2 v_uv;
@@ -350,10 +369,21 @@ const FRAGMENT_SHADER = `
     }
     float lw = clamp(tone * (u_maxW - u_minW) + u_minW + wave, 0.0, 1.04);
 
-    if (abs(cellLocalX - 0.5) < lw * 0.5) {
-      gl_FragColor = vec4(u_fill, u_fillOpacity);
+    float pxInCell = u_grid.x / max(u_res.x, 1.0);
+    float dist = abs(cellLocalX - 0.5);
+    float effLw = max(lw, pxInCell * 0.78);
+    float halfW = effLw * 0.5;
+    float aa = min(0.2, pxInCell * 0.52);
+    float shapeCov = 1.0 - smoothstep(max(0.0, halfW - aa), halfW + aa, dist);
+    float subpxAtten = lw <= 0.002 ? 0.0 : clamp(lw / max(pxInCell * 0.78, 0.0001), 0.55, 1.0);
+    float cov = shapeCov * subpxAtten;
+
+    if (u_bgOpacity < 0.01) {
+      gl_FragColor = vec4(u_fill, u_fillOpacity * cov);
     } else {
-      gl_FragColor = vec4(u_bg, u_bgOpacity);
+      vec4 bgCol = vec4(u_bg, u_bgOpacity);
+      vec4 fgCol = vec4(u_fill, u_fillOpacity);
+      gl_FragColor = mix(bgCol, fgCol, cov);
     }
   }
 `;
@@ -405,8 +435,9 @@ export function SlatCanvas({
       });
       if (!gl || gl.isContextLost()) return;
 
-      const initW = Math.max(1, Math.floor(canvas.clientWidth || 300));
-      const initH = Math.max(1, Math.floor(canvas.clientHeight || 150));
+      const dpr = typeof window !== 'undefined' ? Math.min(2, window.devicePixelRatio || 1) : 1;
+      const initW = Math.max(1, Math.round((canvas.clientWidth || 300) * dpr));
+      const initH = Math.max(1, Math.round((canvas.clientHeight || 150) * dpr));
       canvas.width = initW;
       canvas.height = initH;
 
@@ -464,6 +495,7 @@ export function SlatCanvas({
       const uFill = gl.getUniformLocation(prog, 'u_fill');
       const uFillOp = gl.getUniformLocation(prog, 'u_fillOpacity');
       const uInvert = gl.getUniformLocation(prog, 'u_invert');
+      const uRes = gl.getUniformLocation(prog, 'u_res');
       const uShimmerPhase = gl.getUniformLocation(prog, 'u_shimmerPhase');
       const uShimmerAmp = gl.getUniformLocation(prog, 'u_shimmerAmp');
 
@@ -524,6 +556,7 @@ export function SlatCanvas({
         gl.uniform1f(uFillOp, fillOp);
         const shouldInvert = invert !== undefined ? invert : isWordmark;
         gl.uniform1f(uInvert, shouldInvert ? 1 : 0);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
         gl.uniform1f(uShimmerPhase, shimmerPhase);
         gl.uniform1f(uShimmerAmp, shimmerAmp);
 
@@ -557,9 +590,10 @@ export function SlatCanvas({
       };
 
       const resizeObserver = new ResizeObserver((entries) => {
+        const curDpr = typeof window !== 'undefined' ? Math.min(2, window.devicePixelRatio || 1) : 1;
         for (const entry of entries) {
-          const w = Math.max(1, Math.floor(entry.contentRect.width));
-          const h = Math.max(1, Math.floor(entry.contentRect.height));
+          const w = Math.max(1, Math.round(entry.contentRect.width * curDpr));
+          const h = Math.max(1, Math.round(entry.contentRect.height * curDpr));
           if (Math.abs(canvas.width - w) > 2 || Math.abs(canvas.height - h) > 2) {
             canvas.width = w;
             canvas.height = h;

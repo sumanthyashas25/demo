@@ -261,6 +261,43 @@ body {
   will-change: transform;
 }
 
+/* Parabolic liquid shimmer & splash ripple animations */
+@keyframes bhLiquidFlow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes bhSplashRipple {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.bh-liquid-shimmer {
+  animation: bhLiquidFlow 0.52s linear infinite;
+}
+
+.bh-splash-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bhSplashRipple 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.bh-splash-ripple-delay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bhSplashRipple 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.62s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card-zoom,
   .group:hover .card-zoom,
@@ -270,7 +307,10 @@ body {
   .bh-sconces-flow-inner,
   .bh-sconces-flow-outer,
   .bh-skeleton::after,
-  .bh-skeleton-ivory::after {
+  .bh-skeleton-ivory::after,
+  .bh-liquid-shimmer,
+  .bh-splash-ripple,
+  .bh-splash-ripple-delay {
     transition: none;
     transform: none;
     animation: none;
