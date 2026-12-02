@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -23,6 +23,11 @@ import {
   type SealedBurst,
 } from '@/components/BarrelLiquidLeaks';
 import { BarrelCooperAnimation } from '@/components/BarrelCooperAnimation';
+import {
+  playBarrelRoll,
+  playSealChime,
+  unlockBarrelAudio,
+} from '@/lib/barrel-audio';
 
 const PROLOGUE_PHRASES = [
   'WHERE GOOD FOOD',
@@ -87,13 +92,25 @@ export function HomeShowcase() {
 
   const heroAreaRef = useRef<HTMLDivElement | null>(null);
   const prologueRef = useRef<HTMLElement | null>(null);
+  const audioUnlockedRef = useRef(false);
   const [leaks, setLeaks] = useState<BarrelLeak[]>([]);
   const [sealedBursts, setSealedBursts] = useState<SealedBurst[]>([]);
   const [repairQueue, setRepairQueue] = useState<BarrelLeak[]>([]);
+  const [barrelRock, setBarrelRock] = useState<{
+    key: number;
+    angle: number;
+    x: number;
+  }>({ key: 0, angle: 0, x: 0 });
   const isRepairing = repairQueue.length > 0;
+
+  const ensureAudioUnlocked = useCallback(() => {
+    audioUnlockedRef.current = true;
+    unlockBarrelAudio();
+  }, []);
 
   const handleBarrelClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (isRepairing) return;
+    ensureAudioUnlocked();
     const rect = e.currentTarget.getBoundingClientRect();
     const x = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(12, Math.min(86, ((e.clientY - rect.top) / rect.height) * 100));
@@ -127,21 +144,54 @@ export function HomeShowcase() {
 
   const handleSealLeak = useCallback(
     (id: number, x: number, y: number) => {
+      ensureAudioUnlocked();
       setLeaks((prev) => prev.filter((item) => item.id !== id));
       spawnSealedBurst([{ x, y }]);
+      playSealChime();
     },
-    [spawnSealedBurst]
+    [ensureAudioUnlocked, spawnSealedBurst]
   );
+
+  const handleHammerStrike = useCallback((hole: BarrelLeak) => {
+    const pushDir = hole.x < 30 ? -1 : 1;
+    setBarrelRock({
+      key: Date.now(),
+      angle: pushDir * 0.7,
+      x: pushDir * 2.5,
+    });
+    window.setTimeout(() => {
+      setBarrelRock({ key: Date.now() + 1, angle: 0, x: 0 });
+    }, 150);
+  }, []);
 
   const handleStartRepair = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     if (isRepairing || leaks.length === 0) return;
+    ensureAudioUnlocked();
+    // Subtle initial roll settle + barrel-rolling sound before cooper starts
+    playBarrelRoll(0.55, 400);
+    setBarrelRock({ key: Date.now(), angle: -1.1, x: -3 });
+    window.setTimeout(() => {
+      setBarrelRock({ key: Date.now() + 1, angle: 0.5, x: 1.5 });
+    }, 180);
+    window.setTimeout(() => {
+      setBarrelRock({ key: Date.now() + 2, angle: 0, x: 0 });
+    }, 380);
     setRepairQueue([...leaks]);
   };
 
   const handleCooperComplete = useCallback(() => {
     setLeaks([]);
     setRepairQueue([]);
+    // Subtle finishing barrel roll settle + sound
+    playBarrelRoll(0.75, 400);
+    setBarrelRock({ key: Date.now(), angle: 1.2, x: 3.5 });
+    window.setTimeout(() => {
+      setBarrelRock({ key: Date.now() + 1, angle: -0.6, x: -1.5 });
+    }, 220);
+    window.setTimeout(() => {
+      setBarrelRock({ key: Date.now() + 2, angle: 0, x: 0 });
+    }, 460);
   }, []);
 
   const { scrollYProgress: heroProgress } = useScroll({
@@ -175,6 +225,21 @@ export function HomeShowcase() {
     [0, 0.5, 1],
     shouldReduceMotion ? [1, 1, 1] : [0.95, 1.03, 1]
   );
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+    let lastVal = prologueProgress.get();
+    return prologueProgress.on('change', (latest) => {
+      if (!audioUnlockedRef.current) {
+        lastVal = latest;
+        return;
+      }
+      if (Math.abs(latest - lastVal) > 0.08 && latest > 0.05 && latest < 0.95) {
+        lastVal = latest;
+        playBarrelRoll(0.48, 2200);
+      }
+    });
+  }, [prologueProgress, shouldReduceMotion]);
 
   const featuredFood = items
     .filter((i) => i.section === 'food' && i.available && i.featured)
@@ -297,13 +362,13 @@ export function HomeShowcase() {
       <section
         id="prologue"
         ref={prologueRef}
-        className="relative min-h-[72vh] sm:min-h-[84vh] lg:min-h-[100vh] bg-[#0b0a09] text-[#f4efe6] overflow-hidden flex flex-col justify-between py-16 sm:py-24 lg:py-28"
+        className="relative min-h-[72vh] sm:min-h-[84vh] lg:min-h-[100vh] bg-[#0b0a09] text-[#f4efe6] overflow-x-clip flex flex-col justify-between py-16 sm:py-24 lg:py-28"
       >
         {/* Recognizable 3-Barrel Pyramid in Signature Slat Lines Style with Dynamic Cinematic Animation */}
         <motion.div
           aria-hidden="true"
           style={{ y: barrelY, rotate: barrelRotate, scale: barrelScale }}
-          className="absolute left-0 sm:left-4 lg:left-10 bottom-2 sm:bottom-4 lg:bottom-6 w-[88vw] max-w-[500px] sm:max-w-[580px] lg:max-w-[680px] aspect-square pointer-events-none will-change-transform z-0"
+          className="absolute left-2 sm:left-6 lg:left-12 bottom-2 sm:bottom-4 lg:bottom-6 w-[86vw] max-w-[500px] sm:max-w-[580px] lg:max-w-[680px] aspect-square pointer-events-none will-change-transform z-10"
         >
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 35, scale: 0.92 }}
@@ -329,15 +394,21 @@ export function HomeShowcase() {
                   ? undefined
                   : {
                       y: [0, -8, 0],
+                      rotate: barrelRock.angle,
+                      x: barrelRock.x,
                     }
               }
               transition={
                 shouldReduceMotion
                   ? undefined
                   : {
-                      duration: 6.5,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
+                      y: {
+                        duration: 6.5,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      },
+                      rotate: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+                      x: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
                     }
               }
               className="relative w-[92%] h-[92%] flex items-center justify-center cursor-pointer pointer-events-auto group will-change-transform"
@@ -368,6 +439,7 @@ export function HomeShowcase() {
                 <BarrelCooperAnimation
                   queue={repairQueue}
                   onSealHole={handleSealLeak}
+                  onHammerStrike={handleHammerStrike}
                   onComplete={handleCooperComplete}
                 />
               )}
@@ -377,7 +449,7 @@ export function HomeShowcase() {
                   type="button"
                   disabled={isRepairing}
                   onClick={handleStartRepair}
-                  className="absolute bottom-3 right-3 bg-[#0b0a09]/92 hover:bg-[#141210] disabled:opacity-75 disabled:cursor-wait border border-[#c89d54]/60 hover:border-[#dfb86c] text-[#dfb86c] text-[10px] font-semibold uppercase tracking-[0.16em] px-3 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.7)] pointer-events-auto z-40 transition-colors"
+                  className="absolute bottom-3 right-3 bg-[#0b0a09]/92 hover:bg-[#141210] disabled:opacity-75 disabled:cursor-wait border border-[#c89d54]/60 hover:border-[#dfb86c] text-[#dfb86c] text-[10px] font-semibold uppercase tracking-[0.16em] px-3 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.7)] pointer-events-auto z-50 transition-colors"
                 >
                   {isRepairing
                     ? 'Sealing Barrel...'
@@ -437,8 +509,8 @@ export function HomeShowcase() {
         </motion.div>
 
         {/* Right-Aligned Manifesto Quote */}
-        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-12 flex justify-end">
-          <div className="max-w-[680px] text-left lg:text-right space-y-6">
+        <div className="relative z-20 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-12 flex justify-end pointer-events-none">
+          <div className="max-w-[680px] text-left lg:text-right space-y-6 pointer-events-none lg:pointer-events-auto">
             <h2 className="text-[clamp(1.65rem,3.9vw,2.75rem)] font-bold uppercase leading-[1.12] tracking-[-0.015em] text-[#f4efe6]">
               {shouldReduceMotion
                 ? PROLOGUE_PHRASES.join(' ')
@@ -459,7 +531,7 @@ export function HomeShowcase() {
         </div>
 
         {/* Centered · · · PROLOGUE · · · */}
-        <div className="relative z-10 text-center pt-12 sm:pt-16">
+        <div className="relative z-10 text-center pt-12 sm:pt-16 pointer-events-none">
           <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#c89d54]">
             <span aria-hidden="true" className="mr-3 opacity-70">• • •</span>
             Prologue
